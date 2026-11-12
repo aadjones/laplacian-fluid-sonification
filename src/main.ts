@@ -295,6 +295,15 @@ function apply(input: Input): void {
 const act = role === 'controller' ? sendInput : apply;
 if (role === 'display') onInput(apply);
 
+/**
+ * Safari on the iPad sometimes reads two quick taps as a request to zoom,
+ * whatever the stylesheet says. Refusing the touch's default action stops
+ * that; the pointer events the pads and plate listen to still arrive.
+ */
+if (role === 'controller') {
+  document.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+}
+
 /** Names this page's fingers apart from those of any other page. */
 const here = Math.random().toString(36).slice(2, 8);
 const finger = (pointerId: number): string => `${here}:${pointerId}`;

@@ -80,6 +80,9 @@ node tools/compare.mjs <a> <b>     # print two renders side by side
   is mostly (1,1) and a twist in a quadrant spreads over (1,1), (1,2), (2,1), (2,2). It is
   the only input that can drive a mode negative. The message carries a position and an
   angle; the display keeps nothing.
+- **The controller refuses the default action of every touch.** Safari on the iPad read a
+  quick double tap as a zoom despite `touch-action: none`. A `touchstart` listener that
+  calls `preventDefault` stopped it (confirmed on Aaron's iPad); pointer events still arrive.
 - **Tracers use midpoint integration.** With single Euler steps, particles circling a strong
   whirlpool drift outward and pile up at the walls within seconds.
 - **No figures inside the pads.** Tried; 64 small grids inside a grid was confusing.
@@ -128,7 +131,6 @@ Known and left alone:
 - **A very hard circular stir looks smooth to the point of blur.**
 - **Frame rate at full projector size is unmeasured.** 60 fps was measured with the plate at
   882 pixels; the cap is 2048.
-- **A quick double tap sometimes zooms the page in Safari on the iPad.**
 - **A twist ignores how far apart the fingers are**, and three fingers on the plate do nothing.
 - **Rubbing between two pads plays them harder**, since each entry renews the second of hold.
   It is limited by the hold rate, so it cannot run away.
