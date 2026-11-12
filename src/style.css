@@ -125,16 +125,25 @@ body {
   position: absolute;
   right: 2.5%;
   top: 2.5%;
-  width: 11%;
-  height: 11%;
+  width: 14%;
+  height: 8%;
   display: flex;
   align-items: center;
   justify-content: center;
+  /* A button, not a note: squared off, where every pad is round. */
   border: 1px solid #5d6f92;
-  border-radius: 50%;
+  border-radius: 8px;
+  background: rgb(143 163 199 / 0);
   color: #8fa3c7;
   font: clamp(9px, 2vmin, 15px) system-ui, sans-serif;
   cursor: pointer;
+  transition: background 0.4s, color 0.4s;
+}
+
+#lattice.is-fan #mute-all.is-pressed {
+  background: rgb(143 163 199 / 0.9);
+  color: #05060a;
+  transition: none;
 }
 
 /* The display (projected half): the plate alone, as big as the screen allows. */

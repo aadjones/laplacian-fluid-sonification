@@ -60,6 +60,13 @@ const config = {
   stirRate: 1000,
   stirSpread: 0.5,
   stirFullSpeed: 1.5,
+  /**
+   * Twisting: two fingers on the plate turning about the point between them
+   * spin the fluid there, either way. This much per radian turned, so a
+   * quarter turn at the centre puts about a press and a half into (1,1). As
+   * wide as a stir.
+   */
+  twistRate: 120,
 };
 
 /**
@@ -234,6 +241,19 @@ function apply(input: Input): void {
       }
       return;
     }
+    case 'pad-slide': {
+      // A finger already down has slid onto this pad. It always pushes, never
+      // mutes. The strike tops the mode up to one press and does not stack, so
+      // a finger trembling on the border between two pads cannot pump them.
+      const k = input.mode;
+      if (!(k >= 0 && k < config.rank)) return;
+      dampers.delete(k);
+      const wasQuiet = Math.abs(sim.w[k]) <= SOUNDING * config.press;
+      sim.w[k] += Math.min(config.press, Math.max(0, config.press - sim.w[k]));
+      if (wasQuiet) releaseDye(k);
+      held.set(input.finger, { mode: k, seconds: 0 });
+      return;
+    }
     case 'pad-up':
       held.delete(input.finger);
       return;
@@ -260,6 +280,10 @@ function apply(input: Input): void {
     case 'stir-end':
       if (stir && input.finger === stir.finger) stir = null;
       return;
+    case 'twist':
+      if (!Number.isFinite(input.angle)) return;
+      sim.twist(input.x * Math.PI, input.y * Math.PI, config.twistRate * input.angle, config.stirSpread);
+      return;
     case 'mute-all':
       // A damper on every mode.
       for (let k = 0; k < config.rank; k++) dampers.set(k, MUTE_HOLD);
@@ -273,7 +297,8 @@ if (role === 'display') onInput(apply);
 
 /** Names this page's fingers apart from those of any other page. */
 const here = Math.random().toString(36).slice(2, 8);
-const fingerOf = (e: PointerEvent): string => `${here}:${e.pointerId}`;
+const finger = (pointerId: number): string => `${here}:${pointerId}`;
+const fingerOf = (e: PointerEvent): string => finger(e.pointerId);
 
 /**
  * Sound can only be switched on by a touch on the page that makes it, so a
@@ -295,16 +320,58 @@ if (role === 'display') {
 }
 
 // Each finger is its own pointer, so several pads can be pressed at once.
+/** Mode index of the pad at a point on the page, or -1 where there is none. */
+function padAt(x: number, y: number): number {
+  const index = (document.elementFromPoint(x, y) as HTMLElement | null)?.dataset?.index;
+  return index === undefined ? -1 : Number(index);
+}
+
+/**
+ * Fingers down on the lattice: where each was last seen and the pad it is
+ * over (-1 between pads). This is where the fingers are, not what sounds.
+ */
+const sliding = new Map<number, { x: number; y: number; mode: number }>();
+/** Pixels between the points checked along a slide: well under the smallest pad. */
+const SLIDE_STEP = 6;
+
 lattice.addEventListener('pointerdown', (e) => {
-  const index = (e.target as HTMLElement).dataset?.index;
-  if (index === undefined) return;
+  if (e.target === muteAll) return;
   if (role !== 'controller') startAudio();
-  act({ type: 'pad-down', finger: fingerOf(e), mode: Number(index) });
+  const mode = padAt(e.clientX, e.clientY);
+  sliding.set(e.pointerId, { x: e.clientX, y: e.clientY, mode });
+  if (mode >= 0) act({ type: 'pad-down', finger: fingerOf(e), mode });
   // Keep hearing about this finger even if it slides off the pad. Throws for
   // a pointer the browser is not tracking, which only a synthetic event is.
   try { lattice.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
 });
-const letGo = (e: PointerEvent): void => act({ type: 'pad-up', finger: fingerOf(e) });
+
+/**
+ * The gliss. A finger pushes whatever pad it is over. The straight line since
+ * the last event is checked every few pixels, so a fast finger sounds every
+ * pad it crossed, in order, however few events the browser sent.
+ */
+lattice.addEventListener('pointermove', (e) => {
+  const s = sliding.get(e.pointerId);
+  if (!s) return;
+  const dx = e.clientX - s.x;
+  const dy = e.clientY - s.y;
+  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / SLIDE_STEP));
+  for (let i = 1; i <= steps; i++) {
+    const mode = padAt(s.x + (dx * i) / steps, s.y + (dy * i) / steps);
+    if (mode === s.mode) continue;
+    s.mode = mode;
+    act(mode >= 0
+      ? { type: 'pad-slide', finger: fingerOf(e), mode }
+      : { type: 'pad-up', finger: fingerOf(e) });
+  }
+  s.x = e.clientX;
+  s.y = e.clientY;
+});
+
+const letGo = (e: PointerEvent): void => {
+  if (!sliding.delete(e.pointerId)) return;
+  act({ type: 'pad-up', finger: fingerOf(e) });
+};
 lattice.addEventListener('pointerup', letGo);
 lattice.addEventListener('pointercancel', letGo);
 
@@ -328,24 +395,58 @@ function platePos(e: PointerEvent): { x: number; y: number } {
   };
 }
 
-/** Fingers stirring on this page. Only the first one down stirs; see `stir`. */
-const stirring = new Set<number>();
+/**
+ * Fingers on the plate on this page, and where each is in plate space. One
+ * finger stirs. Two twist: the fluid is turned by however far the line
+ * between them turns, about the point midway. Three or more do nothing.
+ */
+const onPlate = new Map<number, { x: number; y: number }>();
+/** The direction from one twisting finger to the other, when last seen. */
+let twistAngle: number | null = null;
+
+function pairAngle(): number {
+  const [a, b] = [...onPlate.values()];
+  return Math.atan2(b.y - a.y, b.x - a.x);
+}
+
+/** The one finger left on the plate starts a stir from where it is. */
+function startLoneStir(): void {
+  const [[id, p]] = [...onPlate];
+  act({ type: 'stir-start', finger: finger(id), ...p, t: performance.now() });
+}
 
 canvas.addEventListener('pointerdown', (e) => {
   if (role !== 'controller') startAudio();
-  stirring.add(e.pointerId);
-  act({ type: 'stir-start', finger: fingerOf(e), ...platePos(e), t: performance.now() });
+  // A second finger turns the stir into a twist.
+  if (onPlate.size === 1) act({ type: 'stir-end', finger: finger([...onPlate.keys()][0]) });
+  onPlate.set(e.pointerId, platePos(e));
+  if (onPlate.size === 1) startLoneStir();
+  twistAngle = onPlate.size === 2 ? pairAngle() : null;
   try { canvas.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
 });
 
 canvas.addEventListener('pointermove', (e) => {
-  if (!stirring.has(e.pointerId)) return;
-  act({ type: 'stir-move', finger: fingerOf(e), ...platePos(e), t: performance.now() });
+  if (!onPlate.has(e.pointerId)) return;
+  const p = platePos(e);
+  onPlate.set(e.pointerId, p);
+  if (onPlate.size === 1) {
+    act({ type: 'stir-move', finger: fingerOf(e), ...p, t: performance.now() });
+  } else if (twistAngle !== null) {
+    const angle = pairAngle();
+    // The short way round, so passing ±180° is not read as a full turn back.
+    const turned = Math.atan2(Math.sin(angle - twistAngle), Math.cos(angle - twistAngle));
+    twistAngle = angle;
+    if (turned === 0) return;
+    const [a, b] = [...onPlate.values()];
+    act({ type: 'twist', x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, angle: turned });
+  }
 });
 
 const endStir = (e: PointerEvent): void => {
-  if (!stirring.delete(e.pointerId)) return;
-  act({ type: 'stir-end', finger: fingerOf(e) });
+  if (!onPlate.delete(e.pointerId)) return;
+  if (onPlate.size === 0) act({ type: 'stir-end', finger: fingerOf(e) });
+  if (onPlate.size === 1) startLoneStir();
+  twistAngle = onPlate.size === 2 ? pairAngle() : null;
 };
 canvas.addEventListener('pointerup', endStir);
 canvas.addEventListener('pointercancel', endStir);
@@ -369,7 +470,14 @@ document.addEventListener('keydown', (e) => {
 const muteAll = document.createElement('div');
 muteAll.id = 'mute-all';
 muteAll.textContent = 'mute';
-muteAll.addEventListener('pointerdown', () => act({ type: 'mute-all' }));
+muteAll.addEventListener('pointerdown', () => {
+  act({ type: 'mute-all' });
+  // Lights at once and fades when the finger lifts, so even a quick tap shows.
+  muteAll.classList.add('is-pressed');
+});
+for (const type of ['pointerup', 'pointercancel', 'pointerleave'] as const) {
+  muteAll.addEventListener(type, () => muteAll.classList.remove('is-pressed'));
+}
 lattice.appendChild(muteAll);
 
 function applyDampers(seconds: number): void {

@@ -165,6 +165,46 @@ describe('FluidSim', () => {
     });
   });
 
+  describe('twist', () => {
+    const fresh = () => new FluidSim({ rank: 64, xRes: 16, yRes: 16 });
+    const mode = (sim: FluidSim, k1: number, k2: number) =>
+      sim.w[sim.pairs.findIndex((p) => p.k1 === k1 && p.k2 === k2)];
+    const C = Math.PI / 2;
+
+    it('at the centre it mostly spins the single large whirl', () => {
+      const sim = fresh();
+      sim.twist(C, C, 100, 0.5);
+      let top = 0;
+      for (let k = 0; k < 64; k++) top = Math.max(top, Math.abs(sim.w[k]));
+      expect(Math.abs(mode(sim, 1, 1))).toBe(top);
+      // Modes with a still line through the centre cannot be turned from there.
+      expect(mode(sim, 1, 2)).toBeCloseTo(0, 10);
+      expect(mode(sim, 2, 1)).toBeCloseTo(0, 10);
+      expect(mode(sim, 2, 2)).toBeCloseTo(0, 10);
+    });
+
+    it('turns the fluid the same way as pushes arranged around a ring', () => {
+      const ring = fresh();
+      const r = 0.4;
+      // Four pushes, each at right angles to its arm, all in the same sense.
+      ring.push(C + r, C, 0, 50, 0.5);
+      ring.push(C, C + r, -50, 0, 0.5);
+      ring.push(C - r, C, 0, -50, 0.5);
+      ring.push(C, C - r, 50, 0, 0.5);
+      const twisted = fresh();
+      twisted.twist(C, C, 100, 0.5);
+      expect(Math.sign(mode(twisted, 1, 1))).toBe(Math.sign(mode(ring, 1, 1)));
+      expect(Math.abs(mode(ring, 1, 1))).toBeGreaterThan(1);
+    });
+
+    it('reversing the twist reverses the result', () => {
+      const a = fresh(), b = fresh();
+      a.twist(1.0, 2.0, 70, 0.4);
+      b.twist(1.0, 2.0, -70, 0.4);
+      for (let k = 0; k < 64; k++) expect(b.w[k]).toBeCloseTo(-a.w[k], 10);
+    });
+  });
+
   it('setCoefficients sets w and reconstructs velocity', () => {
     const sim = new FluidSim({ rank: 4, xRes: 16, yRes: 16 });
     sim.setCoefficients([1, 0, 0, 0]);

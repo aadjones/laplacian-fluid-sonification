@@ -12,10 +12,12 @@
 /** What a finger did. Positions are in plate space [0,1]²; `t` is the sender's clock, ms. */
 export type Input =
   | { type: 'pad-down'; finger: string; mode: number }
+  | { type: 'pad-slide'; finger: string; mode: number }
   | { type: 'pad-up'; finger: string }
   | { type: 'stir-start'; finger: string; x: number; y: number; t: number }
   | { type: 'stir-move'; finger: string; x: number; y: number; t: number }
   | { type: 'stir-end'; finger: string }
+  | { type: 'twist'; x: number; y: number; angle: number }
   | { type: 'mute-all' };
 
 /**

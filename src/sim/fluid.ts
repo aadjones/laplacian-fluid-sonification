@@ -403,6 +403,21 @@ export class FluidSim {
   }
 
   /**
+   * A twist: a soft turning force centred on (x, y), in domain units, as wide
+   * as `spread` (as in `push`). Positive `torque` turns the fluid the way
+   * positive vorticity does. Each mode receives its own vorticity at that
+   * point, which for this basis is exactly sin(k1·x)·sin(k2·y).
+   */
+  twist(x: number, y: number, torque: number, spread: number): void {
+    const { rank } = this.config;
+    for (let k = 0; k < rank; k++) {
+      const { k1, k2 } = this.pairs[k];
+      const curl = Math.sin(k1 * x) * Math.sin(k2 * y);
+      this.w[k] += torque * curl * Math.exp(-0.5 * spread * spread / this.invLambda[k]);
+    }
+  }
+
+  /**
    * Set w directly from an external source (e.g., audio-driven mode).
    * This is the sound→fluid direction of the bidirectional mapping.
    */
