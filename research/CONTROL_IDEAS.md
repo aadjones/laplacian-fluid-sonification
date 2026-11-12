@@ -184,8 +184,8 @@ On the pads:
 | Hold | keep pushing, up to a second | built |
 | Tap a lit pad | mute that mode | built |
 | Several fingers | chord | built |
-| Slide across pads (gliss) | each pad entered is pushed while the finger is over it | idea |
-| Twist, or some other handed gesture | choose the mode's sign (which way it turns) | idea |
+| Slide across pads (gliss) | each pad entered is pushed while the finger is over it | built 2026-11-12 |
+| Twist, or some other handed gesture | choose the mode's sign (which way it turns) | idea; the twist on the plate now reaches negative signs, but not one chosen mode |
 | Tap the "mute" pad in the fan's empty corner | mute everything | built 2026-11-12; fan only, the grid has no corner for it |
 
 The gliss needs one decision, not new machinery: tap, hold and gliss all become "a finger
@@ -193,6 +193,12 @@ pushes whatever pad it is over, for as long as it is over it". The conflict is m
 proposed: only a finger landing on a lit pad mutes; a finger sliding onto one always
 pushes. Out along a spoke is then a harmonic arpeggio, along an arc is one pitch changing
 shape, and any long gliss wakes many modes at once, so it is also a wash.
+
+**Built 2026-11-12 with that rule**, and tried on Aaron's iPad. Two things were settled in
+the building: a slide tops a pad up to one press instead of adding a press (or a finger on
+a border pumps two modes), and the line between two move events is traced so a fast finger
+misses nothing. Measured: one jump from (1,1) to (4,4) struck all four pads on the spoke; 30
+wiggles across a border left the two pads at 196 and 105.
 
 Sign is a hidden dimension. Every press adds a positive amount, so the pads can never play
 a mode turning the other way, and a mirror pair played with opposite signs draws a
@@ -206,7 +212,7 @@ On the plate (the stir square):
 | Several fingers dragging | several pushes | idea |
 | Pinch width | width of the push, so a tight gesture reaches smaller eddies | idea |
 | Two fingers in opposite directions | shear | idea |
-| Two-finger twist | spin the fluid under the hand | idea |
+| Two-finger twist | spin the fluid under the hand | built 2026-11-12; fixed width, finger spacing ignored |
 | A finger held still | pin: damp the fluid at that point | idea |
 | Tap | point kick | rejected earlier: it excites every mode at once |
 
@@ -215,6 +221,22 @@ point, and only the figures with a line through that point survive; on a string 
 touch gives a harmonic. A moving finger pushes and a still finger currently does nothing,
 so the slot is free. It needs the plate to be visible under the finger, which is a second
 reason to make the stir square a small live picture of the plate.
+
+The twist, measured on the display's fluid from simulated touches (a press is 100): a
+quarter turn clockwise at the centre gave (1,1) +130 with (1,3) and (3,1) at −47; the same
+turn anticlockwise gave the mirror image; in one quadrant it gave (1,1), (1,2), (2,1) and
+(2,2) all near 60.
+
+**The record (Aaron's idea, 2026-11-12, not built).** Draw the stir patch as an abstract
+disc, like a DJ's record, instead of a copy of the plate. For it: it reads as a control at
+once, it suits the bow arm, and spinning either way is the natural way to choose a sign.
+Radius could set the width of the twist. Against it: it loses position (a stroke across the
+middle, a twist in a quadrant, the pin), and people will expect speed to bend pitch, which
+the fluid cannot do. The trap is a platter with inertia of its own, which would be a memory
+outside `w`. The way round: the platter turns at the fluid's own net rotation, read from
+`w`, so it coasts because the fluid coasts and a flat hand is a brake. The two-finger twist
+was built first as the record's gesture without the redesign. If the twist turns out to be
+what the right hand mostly does, the record has earned its place.
 
 Warnings from the previous instrument: no gesture may latch, sustain without a finger, or
 schedule anything. Tilting the iPad would be a uniform push, which does nothing in a

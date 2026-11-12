@@ -22,7 +22,7 @@ version is preserved on the branch `fluid/physics-audio-overhaul`; `main` is thi
 npm install
 npm run dev           # Vite dev server
 npm run build         # Type check + production build
-npm test              # 40 tests (vitest)
+npm test              # 43 tests (vitest)
 node tools/measure.mjs <label>     # record a fixed 110 s phrase played on the pads (dev server running)
 node tools/compare.mjs <a> <b>     # print two renders side by side
 ```
@@ -30,11 +30,11 @@ node tools/compare.mjs <a> <b>     # print two renders side by side
 ## Source
 
 - `src/sim/basis.ts` — eigenfunction basis, ij pair ordering, analytic structure tensor
-- `src/sim/fluid.ts` — `FluidSim`: step loop, velocity and vorticity reconstruction, `injectImpulse` (a point kick), `push` (a broad stir)
+- `src/sim/fluid.ts` — `FluidSim`: step loop, velocity and vorticity reconstruction, `injectImpulse` (a point kick), `push` (a broad stir), `twist` (a broad turning force)
 - `src/viz/gpuRenderer.ts` — WebGL 2. Given `w` each frame, it evaluates the modes per pixel: the figure (bright lines where rotation is zero, warm/cool tint, fading with the fluid), dye on a 1024 grid, and 262,144 particles leaving fading trails
 - `src/audio/sonifier.ts` — one sine per mode at `f = base·√(λ/λmin)`, loudness from `w`
 - `src/audio/amplitude.ts` — L1 shape and peak-referenced loudness (the dissertation's eq. 2)
-- `src/main.ts` — the page: the plate (drag to stir) and the lattice (one pad per mode; a dark pad sounds its mode and keeps pushing it for up to a second while held, a lit pad mutes it; glow follows |w|)
+- `src/main.ts` — the page: the plate (one finger drags to stir, two fingers turn to twist) and the lattice (one pad per mode; a finger pushes whatever pad it is over, for up to a second per pad; landing on a lit pad mutes it, sliding onto one does not; glow follows |w|)
 - `src/layout/fan.ts` — the fan, an optional second arrangement of the same pads: distance from the corner is pitch, one octave per equal step. F switches layouts; `?fan` starts in it. A trial as of 2026-11-12; Aaron likes the direction but has not played it at length
 - `src/link.ts` and `vite.config.ts` — a controller on another device. `?display` is the projected page (plate only; click once for sound), `?controller` is the page in the hands (pads, and a small live copy of the plate to stir on). Touches travel over the dev server's own channel, so it works under `npm run dev` only. The controller has no fluid of its own: the display applies each touch to `w` as if it were local and sends `w` back, and the controller only draws that copy
 - `tools/` — signal measurement harness; renders go to `tools/renders/` (git-ignored)
@@ -67,6 +67,19 @@ node tools/compare.mjs <a> <b>     # print two renders side by side
   (1,1). The earlier "stir" fired a full-strength point kick on every pointer move, which
   excites every mode at once, and was removed. A uniform push does nothing in a closed box
   (pressure cancels it), so the push has to be local.
+- **A slide tops up; it does not stack.** A finger sliding onto a pad raises that mode to one
+  press and no further (`w += clamp(press − w, 0, press)`), then pushes at the hold rate
+  while it stays. Adding a full press per entry let a finger trembling on the border between
+  two pads pump both without limit. Only a landing finger adds a whole press.
+- **A fast slide sounds every pad it crossed.** The straight line between two move events is
+  checked every 6 px, on the page that has the pads. The cost: clipping the edge of a small
+  rim pad strikes it in full.
+- **A twist is two fingers, and it replaces the stir while both are down.** The fluid gets
+  `twistRate` per radian the pair turns, about their midpoint, as wide as a stir. Each mode
+  receives `sin(k1·x)·sin(k2·y)`, its own rotation at that point, so a twist at the centre
+  is mostly (1,1) and a twist in a quadrant spreads over (1,1), (1,2), (2,1), (2,2). It is
+  the only input that can drive a mode negative. The message carries a position and an
+  angle; the display keeps nothing.
 - **Tracers use midpoint integration.** With single Euler steps, particles circling a strong
   whirlpool drift outward and pile up at the walls within seconds.
 - **No figures inside the pads.** Tried; 64 small grids inside a grid was confusing.
@@ -86,13 +99,17 @@ layout, an iPad as the controller (pads and a live copy of the plate in the hand
 plate alone on the projected screen), and a mute pad in the fan. He has tried all three on
 his iPad and is happy with them.
 
+Later the same day, two gestures and a fix, tried on the iPad ("everything seems good") and
+committed: the finger gliss on the pads, the two-finger twist on the plate, and a mute
+button that is a rounded rectangle and lights when touched.
+
 To run it in two halves: `npm run dev`, open `/?display` on the projecting machine and
 click once for sound, then open `http://<that machine's address>:5173/?controller` on the
 iPad. The plain address is still the whole piece on one page.
 
-**Next, agreed: the finger gliss**, then other gestures one at a time. Read
-`research/CONTROL_IDEAS.md` first: it maps the gesture space and records the one decision
-the gliss needs. Do not build several gestures at once.
+**Next: nothing agreed.** Candidates, in `research/CONTROL_IDEAS.md`: the pin (a still finger
+forces a still point), finger spacing setting the width of a twist, and drawing the stir
+patch as a record. Add gestures one at a time, each tried on the iPad before the next.
 
 Parked, not started:
 - A relay of its own for the controller link, which today rides on the dev server. Needed
@@ -111,6 +128,10 @@ Known and left alone:
 - **A very hard circular stir looks smooth to the point of blur.**
 - **Frame rate at full projector size is unmeasured.** 60 fps was measured with the plate at
   882 pixels; the cap is 2048.
+- **A quick double tap sometimes zooms the page in Safari on the iPad.**
+- **A twist ignores how far apart the fingers are**, and three fingers on the plate do nothing.
+- **Rubbing between two pads plays them harder**, since each entry renews the second of hold.
+  It is limited by the hold rate, so it cannot run away.
 - **Claude has not listened to it.** Every audio claim is from measurement of the output.
 
 Unused but kept in the solver, because they are tested and ported from the reference:
