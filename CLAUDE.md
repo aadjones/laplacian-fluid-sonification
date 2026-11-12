@@ -22,7 +22,7 @@ version is preserved on the branch `fluid/physics-audio-overhaul`; `main` is thi
 npm install
 npm run dev           # Vite dev server
 npm run build         # Type check + production build
-npm test              # 36 tests (vitest)
+npm test              # 40 tests (vitest)
 node tools/measure.mjs <label>     # record a fixed 110 s phrase played on the pads (dev server running)
 node tools/compare.mjs <a> <b>     # print two renders side by side
 ```
@@ -35,6 +35,7 @@ node tools/compare.mjs <a> <b>     # print two renders side by side
 - `src/audio/sonifier.ts` — one sine per mode at `f = base·√(λ/λmin)`, loudness from `w`
 - `src/audio/amplitude.ts` — L1 shape and peak-referenced loudness (the dissertation's eq. 2)
 - `src/main.ts` — the page: the plate (drag to stir) and the lattice (one pad per mode; a dark pad sounds its mode and keeps pushing it for up to a second while held, a lit pad mutes it; glow follows |w|)
+- `src/layout/fan.ts` — the fan, an optional second arrangement of the same pads: distance from the corner is pitch, one octave per equal step. F switches layouts; `?fan` starts in it. A trial as of 2026-11-12; Aaron likes the direction but has not played it at length
 - `tools/` — signal measurement harness; renders go to `tools/renders/` (git-ignored)
 
 ## Things that are true and were expensive to learn
@@ -112,6 +113,8 @@ Unused but kept in the solver, because they are tested and ported from the refer
 
 ## Background
 
+- `research/CONTROL_IDEAS.md` — running notes on layouts, the stir and an iPad controller,
+  with the pitch table for all 64 modes; ideas only, nothing decided
 - `research/FLOOR.md` — what the 2017 dissertation did, chose not to do, and could not do
 - `research/REGISTER.md`, `research/proposals/` and `research/SONIFICATION_IDEAS.md` — history of the previous instrument;
   useful for measurements and dead ends, not as a to-do list

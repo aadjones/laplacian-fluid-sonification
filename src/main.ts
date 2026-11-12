@@ -2,6 +2,7 @@ import './style.css';
 import { FluidSim } from './sim/fluid';
 import { GpuRenderer } from './viz/gpuRenderer';
 import { Sonifier } from './audio/sonifier';
+import { fanPosition, fanRadius, octavesAbove } from './layout/fan';
 
 /**
  * A Chladni plate made of fluid.
@@ -108,6 +109,10 @@ for (let k2 = side; k2 >= 1; k2--) {
       cell.dataset.mode = `${k1},${k2}`;
       cell.dataset.index = String(k);
       cells[k] = cell;
+      const fan = fanPosition(k1, k2, side);
+      cell.style.setProperty('--fan-x', fan.x.toFixed(4));
+      cell.style.setProperty('--fan-y', fan.y.toFixed(4));
+      cell.style.setProperty('--fan-size', fan.size.toFixed(4));
     } else {
       cell.classList.add('is-empty');
     }
@@ -115,6 +120,34 @@ for (let k2 = side; k2 >= 1; k2--) {
   }
 }
 stage.appendChild(lattice);
+
+/**
+ * The fan is the same lattice bent so that distance from the corner is pitch
+ * (see layout/fan.ts). The frets are one arc per semitone, drawn only in the
+ * fan: a pad on a fret is in tune with the piano, a pad between frets is not.
+ * F switches between the two layouts; `?fan` in the address starts in the fan.
+ */
+const NOTE_BASE = 2; // the lowest mode is A2 (110 Hz)
+let frets = '';
+const octaves = Math.round(octavesAbove(side, side));
+for (let n = 0; n <= octaves * 12; n++) {
+  const r = fanRadius(n / 12, side) * 1000;
+  const octave = n % 12 === 0;
+  frets += `<path class="${octave ? 'fret is-octave' : 'fret'}" d="M 0 ${1000 - r} A ${r} ${r} 0 0 1 ${r} 1000"/>`;
+  if (!octave) continue;
+  // Label where the arc leaves the square: the bottom edge, or the right one.
+  const x = Math.min(r, 1000);
+  const y = r <= 1000 ? 1000 : 1000 - Math.sqrt(r * r - 1e6);
+  frets += `<text class="fret-label" x="${x - 8}" y="${y - 10}" text-anchor="end">A${NOTE_BASE + n / 12}</text>`;
+}
+lattice.insertAdjacentHTML(
+  'afterbegin',
+  `<svg id="frets" viewBox="0 0 1000 1000" aria-hidden="true">${frets}</svg>`,
+);
+if (new URLSearchParams(location.search).has('fan')) lattice.classList.add('is-fan');
+document.addEventListener('keydown', (e) => {
+  if (e.key.toLowerCase() === 'f') lattice.classList.toggle('is-fan');
+});
 
 document.querySelector<HTMLDivElement>('#app')!.appendChild(stage);
 const renderer = new GpuRenderer(canvas, side);
