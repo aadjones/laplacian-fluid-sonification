@@ -4,6 +4,7 @@
       [plate]      <- the fluid canvas, square
       [lattice]    <- one cell per mode, square; a grid, or a fan with .is-fan
         [frets]    <- fan only: one arc per semitone
+        [mute-all] <- fan only: one pad in the empty corner
 
   With ?display the lattice is hidden and the plate fills the screen.
   With ?controller the plate is a small copy of the display's, to stir on,
@@ -113,6 +114,27 @@ body {
   transform: translate(-50%, 50%);
   border-radius: 50%;
   border-color: #2a3650;
+}
+
+/* Mute everything. Sits in the corner the fan leaves empty; the grid has none. */
+#mute-all {
+  display: none;
+}
+
+#lattice.is-fan #mute-all {
+  position: absolute;
+  right: 2.5%;
+  top: 2.5%;
+  width: 11%;
+  height: 11%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #5d6f92;
+  border-radius: 50%;
+  color: #8fa3c7;
+  font: clamp(9px, 2vmin, 15px) system-ui, sans-serif;
+  cursor: pointer;
 }
 
 /* The display (projected half): the plate alone, as big as the screen allows. */

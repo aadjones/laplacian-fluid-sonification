@@ -166,6 +166,9 @@ fluid, and pad glow comes back. Not yet tried on a real iPad; lag over Wi-Fi is 
 - A finger gliss through the pads would be good, but do not build gestures one at a time.
   Map the space of gestures first (next section).
 - Found while mapping: the iPad has no way to mute everything, since that is the Escape key.
+  Fixed with a "mute" pad in the fan's empty corner.
+- Order agreed for trying gestures, one at a time: the gliss first ("people will try it").
+- Nodal line thickness: left alone for now, by Aaron's choice.
 
 ### Gesture space (mapped 2026-11-12, nothing built)
 
@@ -183,7 +186,7 @@ On the pads:
 | Several fingers | chord | built |
 | Slide across pads (gliss) | each pad entered is pushed while the finger is over it | idea |
 | Twist, or some other handed gesture | choose the mode's sign (which way it turns) | idea |
-| Palm, or a tap in the empty corner | mute everything | idea, and a real gap |
+| Tap the "mute" pad in the fan's empty corner | mute everything | built 2026-11-12; fan only, the grid has no corner for it |
 
 The gliss needs one decision, not new machinery: tap, hold and gliss all become "a finger
 pushes whatever pad it is over, for as long as it is over it". The conflict is mute. Rule

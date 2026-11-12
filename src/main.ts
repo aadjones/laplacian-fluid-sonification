@@ -361,10 +361,16 @@ function releaseDye(k: number): void {
   if (role === 'display') dyeToTell.push([k, spin]);
 }
 
-// Escape mutes everything. No on-screen control.
+// Mute everything: Escape, or the pad in the fan's empty corner. A touch
+// screen has no Escape, and the grid has no empty corner to put a pad in.
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') act({ type: 'mute-all' });
 });
+const muteAll = document.createElement('div');
+muteAll.id = 'mute-all';
+muteAll.textContent = 'mute';
+muteAll.addEventListener('pointerdown', () => act({ type: 'mute-all' }));
+lattice.appendChild(muteAll);
 
 function applyDampers(seconds: number): void {
   const keep = Math.exp(-seconds / MUTE_TC);
