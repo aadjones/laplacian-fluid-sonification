@@ -157,7 +157,12 @@ fluid, and pad glow comes back. Not yet tried on a real iPad; lag over Wi-Fi is 
 
 - Stir belongs on the right, pads on the left: the right is the bow arm, the left frets.
   Done.
-- The blank stir square does not read as a control. It needs a better look. Polish, open.
+- The blank stir square does not read as a control. It needs a better look. Answered the
+  same day by making it a small live copy of the plate: the display sends the fluid's 64
+  numbers about 20 times a second and the controller draws them with the same renderer.
+  Verified between two pages on one machine (figure and dye match the display, 60 fps),
+  then on Aaron's iPad: Safari draws it, and he reports it smooth. On a device that
+  cannot draw it, the square stays blank, says why in small text, and still stirs.
 - A finger gliss through the pads would be good, but do not build gestures one at a time.
   Map the space of gestures first (next section).
 - Found while mapping: the iPad has no way to mute everything, since that is the Escape key.

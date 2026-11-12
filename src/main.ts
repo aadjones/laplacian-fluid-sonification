@@ -3,7 +3,7 @@ import { FluidSim } from './sim/fluid';
 import { GpuRenderer } from './viz/gpuRenderer';
 import { Sonifier } from './audio/sonifier';
 import { fanPosition, fanRadius, octavesAbove } from './layout/fan';
-import { onInput, onLevels, sendInput, sendLevels, type Input } from './link';
+import { onInput, onState, sendInput, sendState, type Input, type State } from './link';
 
 /**
  * A Chladni plate made of fluid.
@@ -66,7 +66,8 @@ const config = {
  * Which part this page plays. Alone it is the whole piece. With `?display` it
  * is the projected half: the plate fills the screen and it obeys a controller.
  * With `?controller` it is the half in the hands: pads and a patch to stir on,
- * with no fluid, picture or sound of its own. See link.ts.
+ * with no fluid or sound of its own. Its picture is the display's fluid, drawn
+ * small on the patch. See link.ts.
  */
 const params = new URLSearchParams(location.search);
 const role: 'solo' | 'display' | 'controller' =
@@ -165,8 +166,20 @@ document.addEventListener('keydown', (e) => {
 });
 
 document.querySelector<HTMLDivElement>('#app')!.appendChild(stage);
-/** A controller draws no fluid; its canvas is only a patch to stir on. */
-const renderer = role === 'controller' ? null : new GpuRenderer(canvas, side);
+/**
+ * The display cannot do without its picture. A controller can: if its device
+ * cannot draw the plate, the patch stays blank, says why, and still stirs.
+ */
+let renderer: GpuRenderer | null = null;
+try {
+  renderer = new GpuRenderer(canvas, side);
+} catch (error) {
+  if (role !== 'controller') throw error;
+  const note = document.createElement('div');
+  note.id = 'plate-note';
+  note.textContent = `No picture here: ${error instanceof Error ? error.message : String(error)}`;
+  plate.appendChild(note);
+}
 
 /** Mode index for each lattice position, or -1 where the rank has no mode. */
 const modeAt: number[][] = [];
@@ -337,10 +350,15 @@ const endStir = (e: PointerEvent): void => {
 canvas.addEventListener('pointerup', endStir);
 canvas.addEventListener('pointercancel', endStir);
 
+/** Dye released since the display last told the controller. */
+let dyeToTell: State['dye'] = [];
+
 /** A note releases dye into its own figure. See GpuRenderer.injectDye. */
 function releaseDye(k: number): void {
   const { k1, k2 } = sim.pairs[k];
-  renderer?.injectDye(k1, k2, Math.sign(sim.w[k]) || 1);
+  const spin = Math.sign(sim.w[k]) || 1;
+  renderer?.injectDye(k1, k2, spin);
+  if (role === 'display') dyeToTell.push([k, spin]);
 }
 
 // Escape mutes everything. No on-screen control.
@@ -379,8 +397,9 @@ function drawLattice(levels: number[]): void {
 
 let lastFrame = performance.now();
 let frames = 0;
-/** The display tells the controller its pad levels on every this-many frames. */
-const LEVELS_EVERY = 3;
+/** The display tells the controller the fluid's state on every this-many frames. */
+const STATE_EVERY = 3;
+const tracerStep = config.dt * config.stepsPerFrame * config.tracerSpeed;
 
 function frame(): void {
   const now = performance.now();
@@ -394,16 +413,48 @@ function frame(): void {
   // Sound before picture: the audio path should not wait on rendering.
   sonifier.update(sim.w);
 
-  const tracerStep = config.dt * config.stepsPerFrame * config.tracerSpeed;
   renderer?.render(weightAt, tracerStep, config.press);
-  if (role === 'solo') drawLattice(padLevels());
-  else if (frames++ % LEVELS_EVERY === 0) sendLevels(padLevels());
+  if (role === 'solo') {
+    drawLattice(padLevels());
+  } else if (frames++ % STATE_EVERY === 0) {
+    sendState({ w: Array.from(sim.w, (x) => Math.round(x * 100) / 100), dye: dyeToTell });
+    dyeToTell = [];
+  }
 
   requestAnimationFrame(frame);
 }
-// A controller has no fluid to step: its pads show the display's fluid.
-if (role === 'controller') onLevels(drawLattice);
-else requestAnimationFrame(frame);
+
+/**
+ * A controller never steps its fluid. Its `sim.w` is only a copy of the
+ * display's, eased toward each new message so the picture does not stutter at
+ * the rate the messages arrive. Its streaks and dye are its own tracers in
+ * that same flow, so they resemble the display's without matching it.
+ */
+let heard: number[] | null = null;
+const EASE = 0.35;
+
+function controllerFrame(): void {
+  if (heard) {
+    const rank = Math.min(config.rank, heard.length);
+    for (let k = 0; k < rank; k++) sim.w[k] += (heard[k] - sim.w[k]) * EASE;
+  }
+  renderer?.render(weightAt, tracerStep, config.press);
+  drawLattice(padLevels());
+  requestAnimationFrame(controllerFrame);
+}
+
+if (role === 'controller') {
+  onState((state) => {
+    heard = state.w;
+    for (const [k, spin] of state.dye) {
+      const pair = sim.pairs[k];
+      if (pair) renderer?.injectDye(pair.k1, pair.k2, spin);
+    }
+  });
+  requestAnimationFrame(controllerFrame);
+} else {
+  requestAnimationFrame(frame);
+}
 
 // Measurement hook, dev server only: tools/measure.mjs reads w through this.
 if (import.meta.env.DEV) {

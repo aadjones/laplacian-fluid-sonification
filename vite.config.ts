@@ -12,7 +12,7 @@ export default defineConfig({
     {
       name: 'lfs-controller-relay',
       configureServer(server) {
-        for (const event of ['lfs:input', 'lfs:levels']) {
+        for (const event of ['lfs:input', 'lfs:state']) {
           server.ws.on(event, (data) => server.ws.send(event, data));
         }
       },

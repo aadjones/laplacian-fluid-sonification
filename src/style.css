@@ -6,8 +6,8 @@
         [frets]    <- fan only: one arc per semitone
 
   With ?display the lattice is hidden and the plate fills the screen.
-  With ?controller the plate is a small blank patch to stir on, and the
-  lattice is the large one.
+  With ?controller the plate is a small copy of the display's, to stir on,
+  and the lattice is the large one.
 */
 
 * {
@@ -162,9 +162,21 @@ body.is-controller #plate {
   order: 1;
   width: var(--stir);
   height: var(--stir);
+  position: relative;
+  overflow: hidden;
   border: 1px solid #33415c;
   border-radius: 14px;
   background: #0a0e17;
+}
+
+/* Shown only where the device cannot draw the plate. */
+#plate-note {
+  position: absolute;
+  inset: 0;
+  padding: 16px;
+  color: #5d6f92;
+  font: 14px system-ui, sans-serif;
+  pointer-events: none;
 }
 
 @media (min-width: 768px) {
