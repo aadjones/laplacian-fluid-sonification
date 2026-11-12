@@ -147,7 +147,72 @@ what breaks. Unchecked: whether Safari on iPad runs the renderer.
 Aaron's point in favour: moving the pads onto the iPad frees the whole projected screen for
 the fluid.
 
-No iPad app is needed. The plan, not yet built: a second web page (the controller) that
+**First cut built 2026-11-12** (`src/link.ts`, relay in `vite.config.ts`): `?display` is the
+projected page (plate only, needs one click to switch the sound on), `?controller` is the
+iPad page (fan plus a blank square to stir on; `?controller&grid` for the grid). Verified
+between two pages on one machine: a pad and a stir on the controller reach the display's
+fluid, and pad glow comes back. Not yet tried on a real iPad; lag over Wi-Fi is unmeasured.
+
+**Tried on Aaron's iPad the same day: "it works great".** His notes:
+
+- Stir belongs on the right, pads on the left: the right is the bow arm, the left frets.
+  Done.
+- The blank stir square does not read as a control. It needs a better look. Polish, open.
+- A finger gliss through the pads would be good, but do not build gestures one at a time.
+  Map the space of gestures first (next section).
+- Found while mapping: the iPad has no way to mute everything, since that is the Escape key.
+
+### Gesture space (mapped 2026-11-12, nothing built)
+
+What a finger gives: where it is, how long it stays, how it moves, how many fingers and
+how they are arranged. No pressure from a finger in Safari (an Apple Pencil has it); touch
+size is unverified. Every gesture must end as a change to `w` and nothing else.
+
+On the pads:
+
+| Gesture | Meaning | State |
+|---|---|---|
+| Tap a dark pad | sound that mode | built |
+| Hold | keep pushing, up to a second | built |
+| Tap a lit pad | mute that mode | built |
+| Several fingers | chord | built |
+| Slide across pads (gliss) | each pad entered is pushed while the finger is over it | idea |
+| Twist, or some other handed gesture | choose the mode's sign (which way it turns) | idea |
+| Palm, or a tap in the empty corner | mute everything | idea, and a real gap |
+
+The gliss needs one decision, not new machinery: tap, hold and gliss all become "a finger
+pushes whatever pad it is over, for as long as it is over it". The conflict is mute. Rule
+proposed: only a finger landing on a lit pad mutes; a finger sliding onto one always
+pushes. Out along a spoke is then a harmonic arpeggio, along an arc is one pitch changing
+shape, and any long gliss wakes many modes at once, so it is also a wash.
+
+Sign is a hidden dimension. Every press adds a positive amount, so the pads can never play
+a mode turning the other way, and a mirror pair played with opposite signs draws a
+different figure from the same pair played alike.
+
+On the plate (the stir square):
+
+| Gesture | Meaning | State |
+|---|---|---|
+| Drag | broad push along the drag | built, one finger |
+| Several fingers dragging | several pushes | idea |
+| Pinch width | width of the push, so a tight gesture reaches smaller eddies | idea |
+| Two fingers in opposite directions | shear | idea |
+| Two-finger twist | spin the fluid under the hand | idea |
+| A finger held still | pin: damp the fluid at that point | idea |
+| Tap | point kick | rejected earlier: it excites every mode at once |
+
+The pin is the plate's own gesture. On a real Chladni plate a fingertip forces a still
+point, and only the figures with a line through that point survive; on a string the same
+touch gives a harmonic. A moving finger pushes and a still finger currently does nothing,
+so the slot is free. It needs the plate to be visible under the finger, which is a second
+reason to make the stir square a small live picture of the plate.
+
+Warnings from the previous instrument: no gesture may latch, sustain without a finger, or
+schedule anything. Tilting the iPad would be a uniform push, which does nothing in a
+closed box.
+
+No iPad app is needed. The plan as first written: a second web page (the controller) that
 shows only the pads and a stir patch and sends each touch to the projected page, which
 applies it to the fluid exactly as a local touch. For a first test the dev server can carry
 the messages itself (Vite's `import.meta.hot.send` and `server.ws`, already installed), so

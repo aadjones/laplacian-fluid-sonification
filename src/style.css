@@ -4,6 +4,10 @@
       [plate]      <- the fluid canvas, square
       [lattice]    <- one cell per mode, square; a grid, or a fan with .is-fan
         [frets]    <- fan only: one arc per semitone
+
+  With ?display the lattice is hidden and the plate fills the screen.
+  With ?controller the plate is a small blank patch to stir on, and the
+  lattice is the large one.
 */
 
 * {
@@ -109,6 +113,58 @@ body {
   transform: translate(-50%, 50%);
   border-radius: 50%;
   border-color: #2a3650;
+}
+
+/* The display (projected half): the plate alone, as big as the screen allows. */
+body.is-display #lattice {
+  display: none;
+}
+
+body.is-display #stage {
+  --square: calc(min(100vw, 100dvh) - 2 * var(--gap));
+}
+
+#sound-hint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  text-align: center;
+  color: #8fa3c7;
+  font: 18px system-ui, sans-serif;
+  pointer-events: none;
+}
+
+/* The controller (the half in the hands): big pads, and a small patch that
+   stands for the plate, to stir on. Pads left and stir right when the screen
+   is wide, wrapping to pads-above-stir when it is tall. */
+body.is-controller {
+  touch-action: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+body.is-controller #stage {
+  --pads: min(100dvmin - 2 * var(--gap), 70dvmax);
+  --stir: min(100dvmax - var(--pads) - 3 * var(--gap), 100dvmin - 2 * var(--gap));
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-content: center;
+}
+
+body.is-controller #lattice {
+  width: var(--pads);
+  height: var(--pads);
+}
+
+body.is-controller #plate {
+  /* After the pads: fretting hand on the left, bowing hand on the right. */
+  order: 1;
+  width: var(--stir);
+  height: var(--stir);
+  border: 1px solid #33415c;
+  border-radius: 14px;
+  background: #0a0e17;
 }
 
 @media (min-width: 768px) {

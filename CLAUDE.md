@@ -36,6 +36,7 @@ node tools/compare.mjs <a> <b>     # print two renders side by side
 - `src/audio/amplitude.ts` — L1 shape and peak-referenced loudness (the dissertation's eq. 2)
 - `src/main.ts` — the page: the plate (drag to stir) and the lattice (one pad per mode; a dark pad sounds its mode and keeps pushing it for up to a second while held, a lit pad mutes it; glow follows |w|)
 - `src/layout/fan.ts` — the fan, an optional second arrangement of the same pads: distance from the corner is pitch, one octave per equal step. F switches layouts; `?fan` starts in it. A trial as of 2026-11-12; Aaron likes the direction but has not played it at length
+- `src/link.ts` and `vite.config.ts` — a controller on another device. `?display` is the projected page (plate only; click once for sound), `?controller` is the page in the hands (pads and a square to stir on, no fluid of its own). Touches travel over the dev server's own channel, so it works under `npm run dev` only. The controller keeps no state: the display applies each touch to `w` as if it were local
 - `tools/` — signal measurement harness; renders go to `tools/renders/` (git-ignored)
 
 ## Things that are true and were expensive to learn

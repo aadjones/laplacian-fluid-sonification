@@ -3,6 +3,7 @@ import { FluidSim } from './sim/fluid';
 import { GpuRenderer } from './viz/gpuRenderer';
 import { Sonifier } from './audio/sonifier';
 import { fanPosition, fanRadius, octavesAbove } from './layout/fan';
+import { onInput, onLevels, sendInput, sendLevels, type Input } from './link';
 
 /**
  * A Chladni plate made of fluid.
@@ -60,6 +61,17 @@ const config = {
   stirSpread: 0.5,
   stirFullSpeed: 1.5,
 };
+
+/**
+ * Which part this page plays. Alone it is the whole piece. With `?display` it
+ * is the projected half: the plate fills the screen and it obeys a controller.
+ * With `?controller` it is the half in the hands: pads and a patch to stir on,
+ * with no fluid, picture or sound of its own. See link.ts.
+ */
+const params = new URLSearchParams(location.search);
+const role: 'solo' | 'display' | 'controller' =
+  params.has('controller') ? 'controller' : params.has('display') ? 'display' : 'solo';
+document.body.classList.add(`is-${role}`);
 
 /** A mode holding more than this share of a press counts as sounding. */
 const SOUNDING = 0.3;
@@ -126,6 +138,7 @@ stage.appendChild(lattice);
  * (see layout/fan.ts). The frets are one arc per semitone, drawn only in the
  * fan: a pad on a fret is in tune with the piano, a pad between frets is not.
  * F switches between the two layouts; `?fan` in the address starts in the fan.
+ * A controller starts in the fan unless the address says `?grid`.
  */
 const NOTE_BASE = 2; // the lowest mode is A2 (110 Hz)
 let frets = '';
@@ -144,13 +157,16 @@ lattice.insertAdjacentHTML(
   'afterbegin',
   `<svg id="frets" viewBox="0 0 1000 1000" aria-hidden="true">${frets}</svg>`,
 );
-if (new URLSearchParams(location.search).has('fan')) lattice.classList.add('is-fan');
+if (params.has('fan') || (role === 'controller' && !params.has('grid'))) {
+  lattice.classList.add('is-fan');
+}
 document.addEventListener('keydown', (e) => {
   if (e.key.toLowerCase() === 'f') lattice.classList.toggle('is-fan');
 });
 
 document.querySelector<HTMLDivElement>('#app')!.appendChild(stage);
-const renderer = new GpuRenderer(canvas, side);
+/** A controller draws no fluid; its canvas is only a patch to stir on. */
+const renderer = role === 'controller' ? null : new GpuRenderer(canvas, side);
 
 /** Mode index for each lattice position, or -1 where the rank has no mode. */
 const modeAt: number[][] = [];
@@ -179,29 +195,103 @@ function startAudio(): void {
  */
 const dampers = new Map<number, number>();
 
-/** Pads being held down: pointer id to the mode it is pushing and for how long. */
-const held = new Map<number, { mode: number; seconds: number }>();
+/** Pads being held down: finger to the mode it is pushing and for how long. */
+const held = new Map<string, { mode: number; seconds: number }>();
 
-// One press, one mode: a dark cell sounds, a bright cell is muted. Each finger
-// is its own pointer, so several cells can be pressed at once.
+/** Where the stirring finger was last, in plate space [0,1]², and when (ms). */
+let stir: { finger: string; x: number; y: number; t: number } | null = null;
+
+/**
+ * Everything a finger can do to the fluid, whether the finger is on this page
+ * or on a controller. One press, one mode: a dark pad sounds, a bright pad is
+ * muted.
+ */
+function apply(input: Input): void {
+  switch (input.type) {
+    case 'pad-down': {
+      const k = input.mode;
+      if (!(k >= 0 && k < config.rank)) return;
+      if (Math.abs(sim.w[k]) > SOUNDING * config.press) {
+        dampers.set(k, MUTE_HOLD);
+      } else {
+        dampers.delete(k);
+        sim.w[k] += config.press;
+        releaseDye(k);
+        held.set(input.finger, { mode: k, seconds: 0 });
+      }
+      return;
+    }
+    case 'pad-up':
+      held.delete(input.finger);
+      return;
+    case 'stir-start':
+      stir = { finger: input.finger, x: input.x, y: input.y, t: input.t };
+      return;
+    case 'stir-move': {
+      if (!stir || input.finger !== stir.finger) return;
+      const { x, y, t } = input;
+      const seconds = Math.min(0.05, Math.max(1e-3, (t - stir.t) / 1000));
+      const dx = x - stir.x;
+      const dy = y - stir.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 1e-6) {
+        // Force along the drag, growing with its speed. Scaled by elapsed time, so
+        // a stir is the same push however many move events the browser sends.
+        const speed = Math.min(1, dist / seconds / config.stirFullSpeed);
+        const force = config.stirRate * speed * seconds;
+        sim.push(x * Math.PI, y * Math.PI, (dx / dist) * force, (dy / dist) * force, config.stirSpread);
+      }
+      stir = { finger: stir.finger, x, y, t };
+      return;
+    }
+    case 'stir-end':
+      if (stir && input.finger === stir.finger) stir = null;
+      return;
+    case 'mute-all':
+      // A damper on every mode.
+      for (let k = 0; k < config.rank; k++) dampers.set(k, MUTE_HOLD);
+      return;
+  }
+}
+
+/** A controller passes its fingers on; any other page applies them to its own fluid. */
+const act = role === 'controller' ? sendInput : apply;
+if (role === 'display') onInput(apply);
+
+/** Names this page's fingers apart from those of any other page. */
+const here = Math.random().toString(36).slice(2, 8);
+const fingerOf = (e: PointerEvent): string => `${here}:${e.pointerId}`;
+
+/**
+ * Sound can only be switched on by a touch on the page that makes it, so a
+ * controller cannot do it for the display. The display asks for one click.
+ */
+if (role === 'display') {
+  const hint = document.createElement('div');
+  hint.id = 'sound-hint';
+  hint.textContent = 'Click once to turn on the sound';
+  document.body.appendChild(hint);
+  const wake = (): void => {
+    startAudio();
+    hint.remove();
+    document.removeEventListener('pointerdown', wake);
+    document.removeEventListener('keydown', wake);
+  };
+  document.addEventListener('pointerdown', wake);
+  document.addEventListener('keydown', wake);
+}
+
+// Each finger is its own pointer, so several pads can be pressed at once.
 lattice.addEventListener('pointerdown', (e) => {
   const index = (e.target as HTMLElement).dataset?.index;
   if (index === undefined) return;
-  startAudio();
-  const k = Number(index);
-  if (Math.abs(sim.w[k]) > SOUNDING * config.press) {
-    dampers.set(k, MUTE_HOLD);
-  } else {
-    dampers.delete(k);
-    sim.w[k] += config.press;
-    releaseDye(k);
-    held.set(e.pointerId, { mode: k, seconds: 0 });
-    // Keep hearing about this finger even if it slides off the pad. Throws for
-    // a pointer the browser is not tracking, which only a synthetic event is.
-    try { lattice.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
-  }
+  if (role !== 'controller') startAudio();
+  act({ type: 'pad-down', finger: fingerOf(e), mode: Number(index) });
+  // Keep hearing about this finger even if it slides off the pad. Throws for
+  // a pointer the browser is not tracking, which only a synthetic event is.
+  try { lattice.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
 });
-const letGo = (e: PointerEvent): void => { held.delete(e.pointerId); };
+const letGo = (e: PointerEvent): void => act({ type: 'pad-up', finger: fingerOf(e) });
 lattice.addEventListener('pointerup', letGo);
 lattice.addEventListener('pointercancel', letGo);
 
@@ -217,9 +307,6 @@ function applyHolds(seconds: number): void {
 
 // --- Stir ---
 
-/** Where the stirring pointer was last, in plate space [0,1]², and when. */
-let stir: { id: number; x: number; y: number; t: number } | null = null;
-
 function platePos(e: PointerEvent): { x: number; y: number } {
   const rect = canvas.getBoundingClientRect();
   return {
@@ -228,32 +315,24 @@ function platePos(e: PointerEvent): { x: number; y: number } {
   };
 }
 
+/** Fingers stirring on this page. Only the first one down stirs; see `stir`. */
+const stirring = new Set<number>();
+
 canvas.addEventListener('pointerdown', (e) => {
-  startAudio();
-  stir = { id: e.pointerId, ...platePos(e), t: performance.now() };
+  if (role !== 'controller') startAudio();
+  stirring.add(e.pointerId);
+  act({ type: 'stir-start', finger: fingerOf(e), ...platePos(e), t: performance.now() });
   try { canvas.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
 });
 
 canvas.addEventListener('pointermove', (e) => {
-  if (!stir || e.pointerId !== stir.id) return;
-  const { x, y } = platePos(e);
-  const now = performance.now();
-  const seconds = Math.min(0.05, Math.max(1e-3, (now - stir.t) / 1000));
-  const dx = x - stir.x;
-  const dy = y - stir.y;
-  const dist = Math.hypot(dx, dy);
-  if (dist > 1e-6) {
-    // Force along the drag, growing with its speed. Scaled by elapsed time, so
-    // a stir is the same push however many move events the browser sends.
-    const speed = Math.min(1, dist / seconds / config.stirFullSpeed);
-    const force = config.stirRate * speed * seconds;
-    sim.push(x * Math.PI, y * Math.PI, (dx / dist) * force, (dy / dist) * force, config.stirSpread);
-  }
-  stir = { id: stir.id, x, y, t: now };
+  if (!stirring.has(e.pointerId)) return;
+  act({ type: 'stir-move', finger: fingerOf(e), ...platePos(e), t: performance.now() });
 });
 
 const endStir = (e: PointerEvent): void => {
-  if (stir && e.pointerId === stir.id) stir = null;
+  if (!stirring.delete(e.pointerId)) return;
+  act({ type: 'stir-end', finger: fingerOf(e) });
 };
 canvas.addEventListener('pointerup', endStir);
 canvas.addEventListener('pointercancel', endStir);
@@ -261,13 +340,12 @@ canvas.addEventListener('pointercancel', endStir);
 /** A note releases dye into its own figure. See GpuRenderer.injectDye. */
 function releaseDye(k: number): void {
   const { k1, k2 } = sim.pairs[k];
-  renderer.injectDye(k1, k2, Math.sign(sim.w[k]) || 1);
+  renderer?.injectDye(k1, k2, Math.sign(sim.w[k]) || 1);
 }
 
-// Escape mutes everything: a damper on every mode. No on-screen control.
+// Escape mutes everything. No on-screen control.
 document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
-  for (let k = 0; k < config.rank; k++) dampers.set(k, MUTE_HOLD);
+  if (e.key === 'Escape') act({ type: 'mute-all' });
 });
 
 function applyDampers(seconds: number): void {
@@ -279,18 +357,30 @@ function applyDampers(seconds: number): void {
   }
 }
 
-function drawLattice(): void {
+/** How bright each pad is, from the fluid. */
+function padLevels(): number[] {
+  const levels: number[] = [];
   for (let k = 0; k < config.rank; k++) {
     // Against one press, not against the loudest mode, so a bright cell always
     // means the same thing. Square root keeps a quiet mode visible.
     const level = Math.min(1, Math.abs(sim.w[k]) / config.press);
-    cells[k]?.style.setProperty('--glow', Math.sqrt(level).toFixed(3));
+    levels.push(Math.round(Math.sqrt(level) * 1000) / 1000);
+  }
+  return levels;
+}
+
+function drawLattice(levels: number[]): void {
+  for (let k = 0; k < levels.length; k++) {
+    cells[k]?.style.setProperty('--glow', String(levels[k]));
   }
 }
 
 // --- Loop ---
 
 let lastFrame = performance.now();
+let frames = 0;
+/** The display tells the controller its pad levels on every this-many frames. */
+const LEVELS_EVERY = 3;
 
 function frame(): void {
   const now = performance.now();
@@ -305,12 +395,15 @@ function frame(): void {
   sonifier.update(sim.w);
 
   const tracerStep = config.dt * config.stepsPerFrame * config.tracerSpeed;
-  renderer.render(weightAt, tracerStep, config.press);
-  drawLattice();
+  renderer?.render(weightAt, tracerStep, config.press);
+  if (role === 'solo') drawLattice(padLevels());
+  else if (frames++ % LEVELS_EVERY === 0) sendLevels(padLevels());
 
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
+// A controller has no fluid to step: its pads show the display's fluid.
+if (role === 'controller') onLevels(drawLattice);
+else requestAnimationFrame(frame);
 
 // Measurement hook, dev server only: tools/measure.mjs reads w through this.
 if (import.meta.env.DEV) {
