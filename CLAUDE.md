@@ -78,16 +78,26 @@ node tools/compare.mjs <a> <b>     # print two renders side by side
   where the resolution shows. The solver's own grid is no longer drawn from.
 - **No fallback without WebGL 2.** The installation controls its hardware.
 
-## Where it stands (stopping spot, 2026-11-11)
+## Where it stands (2026-11-12)
 
 Playable: notes, held notes, chords, mute, mute-all, stir, and the picture on the graphics
-card. Nothing is queued. The agreed next step is for Aaron to play it and say what bothers
-him; do not add features ahead of that.
+card. Aaron played it on 2026-11-12 and three things followed, all committed: the fan
+layout, an iPad as the controller (pads and a live copy of the plate in the hands, the
+plate alone on the projected screen), and a mute pad in the fan. He has tried all three on
+his iPad and is happy with them.
+
+To run it in two halves: `npm run dev`, open `/?display` on the projecting machine and
+click once for sound, then open `http://<that machine's address>:5173/?controller` on the
+iPad. The plain address is still the whole piece on one page.
+
+**Next, agreed: the finger gliss**, then other gestures one at a time. Read
+`research/CONTROL_IDEAS.md` first: it maps the gesture space and records the one decision
+the gliss needs. Do not build several gestures at once.
 
 Parked, not started:
-- A pad controller over Web MIDI (Chrome or Firefox; Safari has none). Strike velocity
-  would feed the same quantity as hold length. A touch surface or jog wheel suits the stir
-  better than a joystick. No hardware has been chosen or checked.
+- A relay of its own for the controller link, which today rides on the dev server. Needed
+  before an installation, not before.
+- A pad controller over Web MIDI: superseded by the iPad unless Aaron says otherwise.
 - A recorded performance played back into the same fluid, for a composed piece.
 - The piece demonstrating itself when idle.
 - Wall text or a real Chladni plate beside it, to tell a visitor what they are seeing.
