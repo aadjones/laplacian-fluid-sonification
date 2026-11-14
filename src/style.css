@@ -7,7 +7,7 @@
         [mute-all] <- fan only: one pad in the empty corner
 
   With ?display the lattice is hidden and the plate fills the screen.
-  With ?controller the plate is a small copy of the display's, to stir on,
+  With ?controller the plate is a small copy of the display's, to watch,
   and the lattice is the large one.
 */
 
@@ -166,9 +166,43 @@ body.is-display #stage {
   pointer-events: none;
 }
 
-/* The controller (the half in the hands): big pads, and a small patch that
-   stands for the plate, to stir on. Pads left and stir right when the screen
-   is wide, wrapping to pads-above-stir when it is tall. */
+/* Says when a take is being recorded or played. */
+#take-note {
+  position: fixed;
+  top: 12px;
+  left: 16px;
+  color: #8fa3c7;
+  font: 14px system-ui, sans-serif;
+  pointer-events: none;
+}
+
+/* The list of keys. Hidden until H is pressed. */
+#help {
+  position: fixed;
+  top: 40px;
+  left: 16px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: rgba(8, 12, 22, 0.85);
+  color: #c5d2ea;
+  font: 14px/1.7 system-ui, sans-serif;
+  pointer-events: none;
+}
+
+#help[hidden] {
+  display: none;
+}
+
+.help-key {
+  display: inline-block;
+  min-width: 48px;
+  color: #8fa3c7;
+  font-weight: 600;
+}
+
+/* The controller (the half in the hands): big pads, and a small copy of the
+   plate to watch. Pads left and copy right when the screen is wide, wrapping
+   to pads-above-copy when it is tall. */
 body.is-controller {
   touch-action: none;
   -webkit-user-select: none;
@@ -177,7 +211,7 @@ body.is-controller {
 
 body.is-controller #stage {
   --pads: min(100dvmin - 2 * var(--gap), 70dvmax);
-  --stir: min(100dvmax - var(--pads) - 3 * var(--gap), 100dvmin - 2 * var(--gap));
+  --copy: min(100dvmax - var(--pads) - 3 * var(--gap), 100dvmin - 2 * var(--gap));
   flex-direction: row;
   flex-wrap: wrap;
   align-content: center;
@@ -189,10 +223,10 @@ body.is-controller #lattice {
 }
 
 body.is-controller #plate {
-  /* After the pads: fretting hand on the left, bowing hand on the right. */
+  /* After the pads. */
   order: 1;
-  width: var(--stir);
-  height: var(--stir);
+  width: var(--copy);
+  height: var(--copy);
   position: relative;
   overflow: hidden;
   border: 1px solid #33415c;

@@ -32,11 +32,12 @@ node tools/compare.mjs <a> <b>     # print two renders side by side
 - `src/sim/basis.ts` — eigenfunction basis, ij pair ordering, analytic structure tensor
 - `src/sim/fluid.ts` — `FluidSim`: step loop, velocity and vorticity reconstruction, `injectImpulse` (a point kick), `push` (a broad stir), `twist` (a broad turning force)
 - `src/viz/gpuRenderer.ts` — WebGL 2. Given `w` each frame, it evaluates the modes per pixel: the figure (bright lines where rotation is zero, warm/cool tint, fading with the fluid), dye on a 1024 grid, and 262,144 particles leaving fading trails
-- `src/audio/sonifier.ts` — one sine per mode at `f = base·√(λ/λmin)`, loudness from `w`
+- `src/audio/sonifier.ts` — one sine per mode at `f = base·√(λ/λmin)`, loudness from `w`, then one gain and a soft tanh ceiling. The gain is set so the measure phrase comes out near −14 LUFS
 - `src/audio/amplitude.ts` — L1 shape and peak-referenced loudness (the dissertation's eq. 2)
-- `src/main.ts` — the page: the plate (one finger drags to stir, two fingers turn to twist) and the lattice (one pad per mode; a finger pushes whatever pad it is over, for up to a second per pad; landing on a lit pad mutes it, sliding onto one does not; glow follows |w|)
+- `src/main.ts` — the page: the plate, which is watched and takes no touches, and the lattice (one pad per mode; a finger pushes whatever pad it is over, for up to a second per pad; the note rings while the finger stays and is damped softly when it leaves, like a piano key; glow follows |w|)
+- Takes, also in `src/main.ts` — a take is the list of what the fingers did, with times. R starts and stops a recording and saves it as a JSON file, P plays the last take into the same fluid (live fingers can play along), and a take file dropped on the page is loaded. H shows the list of keys. On the solo and display pages only
 - `src/layout/fan.ts` — the fan, an optional second arrangement of the same pads: distance from the corner is pitch, one octave per equal step. F switches layouts; `?fan` starts in it. A trial as of 2026-11-12; Aaron likes the direction but has not played it at length
-- `src/link.ts` and `vite.config.ts` — a controller on another device. `?display` is the projected page (plate only; click once for sound), `?controller` is the page in the hands (pads, and a small live copy of the plate to stir on). Touches travel over the dev server's own channel, so it works under `npm run dev` only. The controller has no fluid of its own: the display applies each touch to `w` as if it were local and sends `w` back, and the controller only draws that copy
+- `src/link.ts` and `vite.config.ts` — a controller on another device. `?display` is the projected page (plate only; click once for sound), `?controller` is the page in the hands (pads, and a small live copy of the plate). `npm run dev` prints both addresses for the current network. Touches travel over the dev server's own channel, so it works under `npm run dev` only. The controller has no fluid of its own: the display applies each touch to `w` as if it were local and sends `w` back, and the controller only draws that copy
 - `tools/` — signal measurement harness; renders go to `tools/renders/` (git-ignored)
 
 ## Things that are true and were expensive to learn
@@ -61,25 +62,24 @@ node tools/compare.mjs <a> <b>     # print two renders side by side
 
 ## Decisions already made
 
-- **Two inputs: pads and a stir.** Pads choose notes. A drag on the plate is a stir: a broad,
-  soft push along the drag (`FluidSim.push`), which moves the large slow modes without
-  choosing a note. A stroke across the middle drives (1,2); stirring in circles spins up
-  (1,1). The earlier "stir" fired a full-strength point kick on every pointer move, which
-  excites every mode at once, and was removed. A uniform push does nothing in a closed box
-  (pressure cancels it), so the push has to be local.
+- **The pads are played; the plate is watched.** On 2026-11-13 Aaron cut the stir and the
+  twist: they felt disconnected from what a player expects, and the pads are what people
+  want to touch. The plate takes no touches on any page (a click still switches the sound
+  on). `FluidSim.push` and `FluidSim.twist` stay in the solver, tested and unused. If a
+  plate gesture comes back: a uniform push does nothing in a closed box (pressure cancels
+  it), and a full-strength point kick per pointer move excites every mode at once.
+- **A pad is a piano key.** A finger arriving strikes the mode, it rings while the finger
+  stays, and a soft damper (`LIFT_TC`) falls on it when the finger leaves, unless another
+  finger is on the same pad. Tapping a lit pad no longer mutes it; mute-all remains.
+  Played and kept by Aaron on 2026-11-13.
 - **A slide tops up; it does not stack.** A finger sliding onto a pad raises that mode to one
   press and no further (`w += clamp(press − w, 0, press)`), then pushes at the hold rate
   while it stays. Adding a full press per entry let a finger trembling on the border between
-  two pads pump both without limit. Only a landing finger adds a whole press.
+  two pads pump both without limit. Since 2026-11-13 a landing finger follows the same rule,
+  so quick repeated taps restrike a note without stacking.
 - **A fast slide sounds every pad it crossed.** The straight line between two move events is
   checked every 6 px, on the page that has the pads. The cost: clipping the edge of a small
   rim pad strikes it in full.
-- **A twist is two fingers, and it replaces the stir while both are down.** The fluid gets
-  `twistRate` per radian the pair turns, about their midpoint, as wide as a stir. Each mode
-  receives `sin(k1·x)·sin(k2·y)`, its own rotation at that point, so a twist at the centre
-  is mostly (1,1) and a twist in a quadrant spreads over (1,1), (1,2), (2,1), (2,2). It is
-  the only input that can drive a mode negative. The message carries a position and an
-  angle; the display keeps nothing.
 - **The controller refuses the default action of every touch.** Safari on the iPad read a
   quick double tap as a zoom despite `touch-action: none`. A `touchstart` listener that
   calls `preventDefault` stopped it (confirmed on Aaron's iPad); pointer events still arrive.
@@ -94,50 +94,50 @@ node tools/compare.mjs <a> <b>     # print two renders side by side
   where the resolution shows. The solver's own grid is no longer drawn from.
 - **No fallback without WebGL 2.** The installation controls its hardware.
 
-## Where it stands (2026-11-12)
+## Where it stands (2026-11-13)
 
-Playable: notes, held notes, chords, mute, mute-all, stir, and the picture on the graphics
-card. Aaron played it on 2026-11-12 and three things followed, all committed: the fan
-layout, an iPad as the controller (pads and a live copy of the plate in the hands, the
-plate alone on the projected screen), and a mute pad in the fan. He has tried all three on
-his iPad and is happy with them.
+Playable: notes, held notes, chords, the gliss, mute-all, recorded takes, and the picture on
+the graphics card. The fan, the iPad controller and the mute pad came on 2026-11-12. On
+2026-11-13 Aaron played the piano-style pads and the takes and kept both, the plate's
+stir and twist were cut, and the output was raised to about −14 LUFS.
 
-Later the same day, two gestures and a fix, tried on the iPad ("everything seems good") and
-committed: the finger gliss on the pads, the two-finger twist on the plate, and a mute
-button that is a rounded rectangle and lights when touched.
+The target is CURRENTS 2027, Installation category, due 2026-12-08. The lane, agreed
+2026-11-13: an instrument that uses a phenomenon, not a phenomenon to watch. The working
+list, with what is settled, parked and dropped, is `research/CHECKLIST.md`.
 
-To run it in two halves: `npm run dev`, open `/?display` on the projecting machine and
-click once for sound, then open `http://<that machine's address>:5173/?controller` on the
-iPad. The plain address is still the whole piece on one page.
+To run it in two halves: `npm run dev` prints both addresses. Open the `?display` one on the
+projecting machine and click once for sound, and the `?controller` one on the iPad. The
+plain address is still the whole piece on one page.
 
-**Next: nothing agreed.** Candidates, in `research/CONTROL_IDEAS.md`: the pin (a still finger
-forces a still point), finger spacing setting the width of a twist, and drawing the stir
-patch as a record. Add gestures one at a time, each tried on the iPad before the next.
+**Next: breath.** Noise through one narrow resonance per mode, opened by the fluid, as an
+alternative voice to the sines behind a switch. One sound experiment at a time; each ends
+with the loser deleted.
 
 Parked, not started:
 - A relay of its own for the controller link, which today rides on the dev server. Needed
   before an installation, not before.
 - A pad controller over Web MIDI: superseded by the iPad unless Aaron says otherwise.
-- A recorded performance played back into the same fluid, for a composed piece.
-- The piece demonstrating itself when idle.
+- Several takes as presets, started live. Recording to video.
+- The piece demonstrating itself when idle (a take on a loop would do it).
 - Wall text or a real Chladni plate beside it, to tell a visitor what they are seeing.
 
 Known and left alone:
 - **Loudness is relative.** It is measured against the loudest recent sound, so the first
   note after silence is always full scale and a soft note is as loud as a hard chord.
+  Fixing this is the second sound experiment.
 - **High notes are short.** They feel viscosity on top of drag, so pitch and length are
   linked, as on a bell.
-- **A stir leaves no mark.** No dye is released under the drag.
-- **A very hard circular stir looks smooth to the point of blur.**
+- **A take does not replay exactly.** The fluid steps once per drawn frame, so timing
+  differences grow once modes exchange energy. Simple phrases repeat closely.
 - **Frame rate at full projector size is unmeasured.** 60 fps was measured with the plate at
   882 pixels; the cap is 2048.
-- **A twist ignores how far apart the fingers are**, and three fingers on the plate do nothing.
 - **Rubbing between two pads plays them harder**, since each entry renews the second of hold.
   It is limited by the hold rate, so it cannot run away.
 - **Claude has not listened to it.** Every audio claim is from measurement of the output.
 
 Unused but kept in the solver, because they are tested and ported from the reference:
-`injectImpulse`, `setCoefficients`, `conserveEnstrophy`, and the dense `U` and `C` getters.
+`injectImpulse`, `push`, `twist`, `setCoefficients`, `conserveEnstrophy`, and the dense `U`
+and `C` getters.
 
 ## Data layout
 

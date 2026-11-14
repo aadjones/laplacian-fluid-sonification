@@ -49,32 +49,15 @@ const config = {
    */
   holdRate: 250,
   holdSeconds: 1,
-  /**
-   * Stirring: dragging on the plate pushes the fluid along the drag, softly
-   * and over a wide area, so it sets the large slow modes drifting without
-   * choosing a note. `stirRate` is the force per second at full drag speed,
-   * `stirSpread` the width of the push (the plate is π wide), and
-   * `stirFullSpeed` the drag speed, in plate widths per second, that reaches
-   * full force.
-   */
-  stirRate: 1000,
-  stirSpread: 0.5,
-  stirFullSpeed: 1.5,
-  /**
-   * Twisting: two fingers on the plate turning about the point between them
-   * spin the fluid there, either way. This much per radian turned, so a
-   * quarter turn at the centre puts about a press and a half into (1,1). As
-   * wide as a stir.
-   */
-  twistRate: 120,
 };
 
 /**
  * Which part this page plays. Alone it is the whole piece. With `?display` it
  * is the projected half: the plate fills the screen and it obeys a controller.
- * With `?controller` it is the half in the hands: pads and a patch to stir on,
- * with no fluid or sound of its own. Its picture is the display's fluid, drawn
- * small on the patch. See link.ts.
+ * With `?controller` it is the half in the hands: pads, and a small copy of the
+ * plate to watch, with no fluid or sound of its own. Its picture is the
+ * display's fluid. See link.ts. The plate takes no touches on any page: the
+ * pads are played, the plate is watched.
  */
 const params = new URLSearchParams(location.search);
 const role: 'solo' | 'display' | 'controller' =
@@ -86,6 +69,13 @@ const SOUNDING = 0.3;
 /** Seconds for a muted mode to fall to 1/e, and how long the damper stays on it. */
 const MUTE_TC = 0.08;
 const MUTE_HOLD = 0.5;
+/**
+ * The same two numbers for the soft damper that falls on a mode when the
+ * finger leaves its pad, as a piano's does when the key comes up. Left alone a
+ * low note falls to 1/e in about 2 s; with this, in about 0.6 s.
+ */
+const LIFT_TC = 0.8;
+const LIFT_HOLD = 2;
 
 const sim = new FluidSim({
   rank: config.rank, xRes: config.grid, yRes: config.grid, dt: config.dt, viscosity: config.viscosity,
@@ -175,7 +165,7 @@ document.addEventListener('keydown', (e) => {
 document.querySelector<HTMLDivElement>('#app')!.appendChild(stage);
 /**
  * The display cannot do without its picture. A controller can: if its device
- * cannot draw the plate, the patch stays blank, says why, and still stirs.
+ * cannot draw the plate, the patch stays blank and says why.
  */
 let renderer: GpuRenderer | null = null;
 try {
@@ -209,44 +199,43 @@ function startAudio(): void {
 }
 
 /**
- * Modes with a damper on them, and the seconds each has left. A damper is a
- * finger on the plate: it takes that one mode out of the fluid and holds it
- * out briefly, so its neighbours cannot refill it the instant it is released.
+ * Modes with a damper on them: how fast each takes its mode out of the fluid
+ * (seconds to 1/e) and the seconds it has left. A mute is a hard damper, held
+ * briefly so the neighbours cannot refill the mode the instant it is released.
+ * A lifted finger leaves a soft one.
  */
-const dampers = new Map<number, number>();
+const dampers = new Map<number, { tc: number; left: number }>();
 
-/** Pads being held down: finger to the mode it is pushing and for how long. */
+/** Fingers on pads: the mode each is over and how long it has pushed it. */
 const held = new Map<string, { mode: number; seconds: number }>();
 
-/** Where the stirring finger was last, in plate space [0,1]², and when (ms). */
-let stir: { finger: string; x: number; y: number; t: number } | null = null;
+/** A finger has left its pad. Unless another finger is on that pad, the note is damped softly. */
+function liftFinger(finger: string): void {
+  const h = held.get(finger);
+  if (!h) return;
+  held.delete(finger);
+  for (const other of held.values()) if (other.mode === h.mode) return;
+  // A mute already on the mode is the stronger damper; leave it.
+  if (!dampers.has(h.mode)) dampers.set(h.mode, { tc: LIFT_TC, left: LIFT_HOLD });
+}
 
 /**
  * Everything a finger can do to the fluid, whether the finger is on this page
- * or on a controller. One press, one mode: a dark pad sounds, a bright pad is
- * muted.
+ * or on a controller. A pad works like a piano key: a finger arriving sounds
+ * its mode, the mode rings while the finger stays, and it is damped softly
+ * when the finger leaves.
  */
 function apply(input: Input): void {
   switch (input.type) {
-    case 'pad-down': {
-      const k = input.mode;
-      if (!(k >= 0 && k < config.rank)) return;
-      if (Math.abs(sim.w[k]) > SOUNDING * config.press) {
-        dampers.set(k, MUTE_HOLD);
-      } else {
-        dampers.delete(k);
-        sim.w[k] += config.press;
-        releaseDye(k);
-        held.set(input.finger, { mode: k, seconds: 0 });
-      }
-      return;
-    }
+    case 'pad-down':
     case 'pad-slide': {
-      // A finger already down has slid onto this pad. It always pushes, never
-      // mutes. The strike tops the mode up to one press and does not stack, so
-      // a finger trembling on the border between two pads cannot pump them.
+      // A finger has landed on this pad or slid onto it. Either way it strikes:
+      // the mode is topped up to one press and does not stack, so neither a
+      // finger trembling on the border between two pads nor a run of quick
+      // taps can pump it.
       const k = input.mode;
       if (!(k >= 0 && k < config.rank)) return;
+      liftFinger(input.finger); // off the pad it slid from, if any
       dampers.delete(k);
       const wasQuiet = Math.abs(sim.w[k]) <= SOUNDING * config.press;
       sim.w[k] += Math.min(config.press, Math.max(0, config.press - sim.w[k]));
@@ -255,45 +244,143 @@ function apply(input: Input): void {
       return;
     }
     case 'pad-up':
-      held.delete(input.finger);
-      return;
-    case 'stir-start':
-      stir = { finger: input.finger, x: input.x, y: input.y, t: input.t };
-      return;
-    case 'stir-move': {
-      if (!stir || input.finger !== stir.finger) return;
-      const { x, y, t } = input;
-      const seconds = Math.min(0.05, Math.max(1e-3, (t - stir.t) / 1000));
-      const dx = x - stir.x;
-      const dy = y - stir.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist > 1e-6) {
-        // Force along the drag, growing with its speed. Scaled by elapsed time, so
-        // a stir is the same push however many move events the browser sends.
-        const speed = Math.min(1, dist / seconds / config.stirFullSpeed);
-        const force = config.stirRate * speed * seconds;
-        sim.push(x * Math.PI, y * Math.PI, (dx / dist) * force, (dy / dist) * force, config.stirSpread);
-      }
-      stir = { finger: stir.finger, x, y, t };
-      return;
-    }
-    case 'stir-end':
-      if (stir && input.finger === stir.finger) stir = null;
-      return;
-    case 'twist':
-      if (!Number.isFinite(input.angle)) return;
-      sim.twist(input.x * Math.PI, input.y * Math.PI, config.twistRate * input.angle, config.stirSpread);
+      liftFinger(input.finger);
       return;
     case 'mute-all':
       // A damper on every mode.
-      for (let k = 0; k < config.rank; k++) dampers.set(k, MUTE_HOLD);
+      for (let k = 0; k < config.rank; k++) dampers.set(k, { tc: MUTE_TC, left: MUTE_HOLD });
       return;
   }
 }
 
+/**
+ * A take: everything the fingers did, with the time of each, in ms from the
+ * start. The fluid is the only state, so this is the whole performance. Played
+ * back, it goes into the same fluid as live fingers do, and both can play at
+ * once. R starts and stops a recording (stopping saves it as a file), P plays
+ * the last take or stops it, and a take file dropped on the page is loaded.
+ */
+type Take = { t: number; input: Input }[];
+let take: Take = [];
+let recording: { since: number; events: Take } | null = null;
+let playing: { since: number; next: number } | null = null;
+
+const takeNote = document.createElement('div');
+takeNote.id = 'take-note';
+document.body.appendChild(takeNote);
+
+/** Live fingers come through here: written down if a recording is running, then applied. */
+function perform(input: Input): void {
+  if (recording) recording.events.push({ t: performance.now() - recording.since, input });
+  apply(input);
+}
+
+function saveTake(): void {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(
+    new Blob([JSON.stringify({ version: 1, events: take })], { type: 'application/json' }),
+  );
+  link.download = `take-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.json`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+function stopPlaying(): void {
+  if (!playing) return;
+  playing = null;
+  // Lift whatever the take still had down, so no note is left hanging.
+  for (const id of [...held.keys()]) if (id.startsWith('take:')) liftFinger(id);
+  takeNote.textContent = recording ? 'Recording' : '';
+}
+
+/** Feed the fluid every event of the take that has come due. */
+function playTake(now: number): void {
+  if (!playing) return;
+  const t = now - playing.since;
+  while (playing.next < take.length && take[playing.next].t <= t) {
+    const { input } = take[playing.next++];
+    // The take's fingers are named apart from live ones, so both can hold pads.
+    apply('finger' in input ? { ...input, finger: `take:${input.finger}` } : input);
+  }
+  if (playing.next >= take.length) stopPlaying();
+}
+
+if (role !== 'controller') {
+  // The list of keys, hidden until H is pressed. [page] > [help] > [help-row]
+  const help = document.createElement('div');
+  help.id = 'help';
+  help.hidden = true;
+  const keys: [string, string][] = [
+    ['R', 'Start recording. Press again to stop and save.'],
+    ['P', 'Play the last recording. Press again to stop.'],
+    ['Drop', 'Drag a saved recording onto the page to load it.'],
+    ['Esc', 'Silence everything.'],
+    ...(role === 'solo' ? [['F', 'Switch the pad layout.'] as [string, string]] : []),
+    ['H', 'Show or hide this list.'],
+  ];
+  for (const [key, does] of keys) {
+    const row = document.createElement('div');
+    row.className = 'help-row';
+    const name = document.createElement('span');
+    name.className = 'help-key';
+    name.textContent = key;
+    row.append(name, does);
+    help.appendChild(row);
+  }
+  document.body.appendChild(help);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+    const key = e.key.toLowerCase();
+    if (key === 'h' || key === '?') {
+      help.hidden = !help.hidden;
+    } else if (key === 'r') {
+      if (!recording) {
+        recording = { since: performance.now(), events: [] };
+        takeNote.textContent = 'Recording';
+      } else {
+        const { events } = recording;
+        recording = null;
+        takeNote.textContent = playing ? 'Playing' : '';
+        if (events.length === 0) return;
+        take = events;
+        // A take that was playing is a different one now; start it again with P.
+        stopPlaying();
+        saveTake();
+      }
+    } else if (key === 'p') {
+      if (playing) {
+        stopPlaying();
+      } else if (take.length > 0) {
+        startAudio();
+        playing = { since: performance.now(), next: 0 };
+        takeNote.textContent = 'Playing';
+      }
+    }
+  });
+
+  document.addEventListener('dragover', (e) => e.preventDefault());
+  document.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const file = e.dataTransfer?.files[0];
+    if (!file) return;
+    void file.text().then((text) => {
+      try {
+        const events: unknown = JSON.parse(text).events;
+        if (!Array.isArray(events)) throw new Error('no events');
+        stopPlaying();
+        take = events as Take;
+        takeNote.textContent = 'Take loaded. Press P to play.';
+      } catch {
+        takeNote.textContent = 'That file is not a take.';
+      }
+    });
+  });
+}
+
 /** A controller passes its fingers on; any other page applies them to its own fluid. */
-const act = role === 'controller' ? sendInput : apply;
-if (role === 'display') onInput(apply);
+const act = role === 'controller' ? sendInput : perform;
+if (role === 'display') onInput(perform);
 
 /**
  * Safari on the iPad sometimes reads two quick taps as a request to zoom,
@@ -384,81 +471,19 @@ const letGo = (e: PointerEvent): void => {
 lattice.addEventListener('pointerup', letGo);
 lattice.addEventListener('pointercancel', letGo);
 
-/** Held pads keep pushing their modes. */
+/** Held pads keep pushing their modes, for the first `holdSeconds` of the hold. */
 function applyHolds(seconds: number): void {
-  for (const [id, h] of held) {
+  for (const h of held.values()) {
     const push = Math.min(seconds, config.holdSeconds - h.seconds);
-    if (push <= 0) { held.delete(id); continue; }
+    if (push <= 0) continue;
     sim.w[h.mode] += config.holdRate * push;
     h.seconds += push;
   }
 }
 
-// --- Stir ---
-
-function platePos(e: PointerEvent): { x: number; y: number } {
-  const rect = canvas.getBoundingClientRect();
-  return {
-    x: Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)),
-    y: Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height)),
-  };
-}
-
-/**
- * Fingers on the plate on this page, and where each is in plate space. One
- * finger stirs. Two twist: the fluid is turned by however far the line
- * between them turns, about the point midway. Three or more do nothing.
- */
-const onPlate = new Map<number, { x: number; y: number }>();
-/** The direction from one twisting finger to the other, when last seen. */
-let twistAngle: number | null = null;
-
-function pairAngle(): number {
-  const [a, b] = [...onPlate.values()];
-  return Math.atan2(b.y - a.y, b.x - a.x);
-}
-
-/** The one finger left on the plate starts a stir from where it is. */
-function startLoneStir(): void {
-  const [[id, p]] = [...onPlate];
-  act({ type: 'stir-start', finger: finger(id), ...p, t: performance.now() });
-}
-
-canvas.addEventListener('pointerdown', (e) => {
-  if (role !== 'controller') startAudio();
-  // A second finger turns the stir into a twist.
-  if (onPlate.size === 1) act({ type: 'stir-end', finger: finger([...onPlate.keys()][0]) });
-  onPlate.set(e.pointerId, platePos(e));
-  if (onPlate.size === 1) startLoneStir();
-  twistAngle = onPlate.size === 2 ? pairAngle() : null;
-  try { canvas.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
-});
-
-canvas.addEventListener('pointermove', (e) => {
-  if (!onPlate.has(e.pointerId)) return;
-  const p = platePos(e);
-  onPlate.set(e.pointerId, p);
-  if (onPlate.size === 1) {
-    act({ type: 'stir-move', finger: fingerOf(e), ...p, t: performance.now() });
-  } else if (twistAngle !== null) {
-    const angle = pairAngle();
-    // The short way round, so passing ±180° is not read as a full turn back.
-    const turned = Math.atan2(Math.sin(angle - twistAngle), Math.cos(angle - twistAngle));
-    twistAngle = angle;
-    if (turned === 0) return;
-    const [a, b] = [...onPlate.values()];
-    act({ type: 'twist', x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, angle: turned });
-  }
-});
-
-const endStir = (e: PointerEvent): void => {
-  if (!onPlate.delete(e.pointerId)) return;
-  if (onPlate.size === 0) act({ type: 'stir-end', finger: fingerOf(e) });
-  if (onPlate.size === 1) startLoneStir();
-  twistAngle = onPlate.size === 2 ? pairAngle() : null;
-};
-canvas.addEventListener('pointerup', endStir);
-canvas.addEventListener('pointercancel', endStir);
+// A click on the plate still switches the sound on, since it is the first
+// thing a hand may reach for. It does nothing to the fluid.
+if (role !== 'controller') canvas.addEventListener('pointerdown', startAudio);
 
 /** Dye released since the display last told the controller. */
 let dyeToTell: State['dye'] = [];
@@ -490,11 +515,10 @@ for (const type of ['pointerup', 'pointercancel', 'pointerleave'] as const) {
 lattice.appendChild(muteAll);
 
 function applyDampers(seconds: number): void {
-  const keep = Math.exp(-seconds / MUTE_TC);
-  for (const [k, left] of dampers) {
-    sim.w[k] *= keep;
-    if (left <= seconds) dampers.delete(k);
-    else dampers.set(k, left - seconds);
+  for (const [k, d] of dampers) {
+    sim.w[k] *= Math.exp(-seconds / d.tc);
+    if (d.left <= seconds) dampers.delete(k);
+    else d.left -= seconds;
   }
 }
 
@@ -529,6 +553,7 @@ function frame(): void {
   const seconds = Math.min(0.1, (now - lastFrame) / 1000);
   lastFrame = now;
 
+  playTake(now);
   applyDampers(seconds);
   applyHolds(seconds);
   for (let i = 0; i < config.stepsPerFrame; i++) sim.step();

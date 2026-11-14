@@ -4,7 +4,8 @@
  * One rule: every sound comes from `w`. There is one sine per eigenmode, tuned
  * to f = base·√(λ/λmin), and its loudness at any moment is how much of that
  * mode the fluid holds. Nothing is triggered, scheduled or remembered here.
- * If the fluid is still, this is silent.
+ * If the fluid is still, this is silent. The output goes through one gain and
+ * a soft ceiling, and nothing else.
  *
  * √λ is the physical modal relation (a plate's or membrane's modes sit at
  * √λ), and because λ(np,nq) = n²·λ(p,q) it puts every family of modes on an
@@ -15,7 +16,20 @@ import { ModeAmplitudes } from './amplitude';
 
 /** Pitch of the lowest mode, Hz. */
 const FREQ_BASE = 110;
-const MASTER_GAIN = 0.5;
+/**
+ * Output level. Set by measurement so the fixed phrase in tools/measure.mjs
+ * comes out near -14 LUFS integrated, a usual playback level. At 0.5 it
+ * measured -20.4 LUFS, at 1.0 -14.8 and at 1.1 -13.0 (2026-11-13; runs differ
+ * by about 1 dB, since the fluid does not replay exactly).
+ */
+const MASTER_GAIN = 1.05;
+/**
+ * The soft ceiling's reach. A wave shaper only shapes inputs within ±1 and
+ * clips anything past that hard, so the signal is scaled down by this before
+ * the shaper and the curve is stretched to match: the output is tanh(signal)
+ * for any signal within ±CEILING_RANGE.
+ */
+const CEILING_RANGE = 4;
 
 export function modeFrequencies(eigenvalues: number[], base = FREQ_BASE): number[] {
   // Eigenvalues arrive in enumeration order, not sorted, so find the minimum.
@@ -37,18 +51,19 @@ export class Sonifier {
     void ctx.resume();
     this.ctx = ctx;
 
-    // Soft ceiling so a hard stir saturates instead of clipping.
+    // Soft ceiling so a loud chord saturates instead of clipping. Quiet
+    // signals pass unchanged, since tanh(x) ≈ x for small x.
     const limiter = ctx.createWaveShaper();
-    const curve = new Float32Array(2048);
+    const curve = new Float32Array(4096);
     for (let i = 0; i < curve.length; i++) {
-      curve[i] = Math.tanh((i / (curve.length - 1)) * 2 - 1);
+      curve[i] = Math.tanh(CEILING_RANGE * ((i / (curve.length - 1)) * 2 - 1));
     }
     limiter.curve = curve;
     limiter.oversample = '2x';
     limiter.connect(ctx.destination);
 
     const master = ctx.createGain();
-    master.gain.value = MASTER_GAIN;
+    master.gain.value = MASTER_GAIN / CEILING_RANGE;
     master.connect(limiter);
 
     const nyquist = ctx.sampleRate / 2;

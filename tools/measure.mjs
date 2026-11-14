@@ -142,8 +142,8 @@ await until(16); mark('chord'); await press('2,1'); await press('3,2');
 await page.screenshot({ path: join(outDir, `${label}-chord.png`) });
 await until(32); mark('busy');
 {
-  // 40 s of playing: a pad every 2 s, walking a fixed sequence. A pad that is
-  // still lit when its turn comes round is muted by the press, as designed.
+  // 40 s of playing: a pad every 2 s, walking a fixed sequence. Every press
+  // is a tap, so each note is damped as the finger leaves.
   const seq = ['1,1', '3,2', '2,3', '5,1', '1,2', '4,4', '2,1', '6,3', '3,5', '1,3'];
   for (let i = 0; i < 20; i++) {
     await until(32 + i * 2);
