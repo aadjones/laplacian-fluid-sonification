@@ -33,7 +33,6 @@ node tools/compare.mjs <a> <b>     # print two renders side by side
 - `src/sim/fluid.ts` — `FluidSim`: step loop, velocity and vorticity reconstruction, `injectImpulse` (a point kick), `push` (a broad stir), `twist` (a broad turning force)
 - `src/viz/gpuRenderer.ts` — WebGL 2. Given `w` each frame, it evaluates the modes per pixel: the figure (bright lines where rotation is zero, warm/cool tint, fading with the fluid), dye on a 1024 grid, and 262,144 particles leaving fading trails
 - `src/audio/sonifier.ts` — one sine per mode at `f = base·√(λ/λmin)`, loudness from `w`, then one gain and a soft tanh ceiling. The gain is set so the measure phrase comes out near −14 LUFS
-- `src/audio/breath.ts` — the breath voice, an experiment as of 2026-11-13: one noise source through two band-pass filters per mode (`BREATH_Q` = 15), each matched in level to that mode's sine. V switches voice live; `?voice=breath` starts in it. Measured −14.3 LUFS on the measure phrase against −14.8 for sines; a breath note keeps 99% of its energy within two semitones of its pitch. On first listen (2026-11-13) Aaron preferred the sines and asked to keep breath around a while before deleting it and the switch
 - `src/audio/amplitude.ts` — L1 shape and peak-referenced loudness (the dissertation's eq. 2)
 - `src/main.ts` — the page: the plate, which is watched and takes no touches, and the lattice (one pad per mode; a finger pushes whatever pad it is over, for up to a second per pad; the note rings while the finger stays and is damped softly when it leaves, like a piano key; glow follows |w|)
 - Takes, also in `src/main.ts` — a take is the list of what the fingers did, with times. R starts and stops a recording and saves it as a JSON file, P plays the last take into the same fluid (live fingers can play along), and a take file dropped on the page is loaded. H shows the list of keys. On the solo and display pages only
@@ -110,17 +109,15 @@ To run it in two halves: `npm run dev` prints both addresses. Open the `?display
 projecting machine and click once for sound, and the `?controller` one on the iPad. The
 plain address is still the whole piece on one page.
 
-**Breath is built** (V switches); Aaron leans to the sines and is living with both for a
-while. One sound experiment at a time; each ends with the loser deleted.
+**The sound is additive sines, settled 2026-11-13.** Breath (a noise voice: band-pass
+filters on noise, one pair per mode) was built, played and deleted; Aaron chose the sines.
+It is in commit `eba3b90` if it is ever wanted. No noise-based voices.
 
-**Next: the picture.** Agreed 2026-11-13, in this order:
-1. A subtraction pass: keys that turn the tint, the dye, the particles and the lines on and
-   off one at a time, so Aaron can keep only the layers he misses. Toggles are temporary.
-2. Sand, as a switchable experiment: a passive layer driven only by `w` that is jostled where
-   the fluid turns and settles on the still lines, as on a real Chladni plate. A single note
-   would draw its figure in sand; a chord would keep it moving.
-3. Colour, only after 1. The orange/blue spin tint reads as a stock heat map.
-Also unmeasured and needed before filming: frame rate at full projector size.
+**The picture is settled, 2026-11-13.** A subtraction pass (keys hiding the tint, dye,
+trails and lines one at a time) was built, looked at, and removed: every layer earns its
+place. The tint gives orientation (which way each cell turns), the lines give the figure,
+the trails the motion, the dye where notes were struck. Sand and a new colour scheme are
+parked; Aaron judged the visuals fine as they are.
 
 What Claude saw on 2026-11-13: a single note reads as a grid of rounded cards (each cell's
 tint fades near its edges); chords are the strongest picture; the fade after release is
@@ -157,8 +154,10 @@ Known and left alone:
   linked, as on a bell.
 - **A take does not replay exactly.** The fluid steps once per drawn frame, so timing
   differences grow once modes exchange energy. Simple phrases repeat closely.
-- **Frame rate at full projector size is unmeasured.** 60 fps was measured with the plate at
-  882 pixels; the cap is 2048.
+- **Frame rate is fine at projector size, on this Mac.** Measured 2026-11-13 on the
+  `?display` page playing a busy take (chords on four fingers): 60 fps with no frame over
+  20 ms, both at 1920×1080 (plate 1056 px) and at 3840×2160 (plate at the 2048 cap), on an
+  Apple M5. Re-measure if the installation runs on a different, weaker machine.
 - **Rubbing between two pads plays them harder**, since each entry renews the second of hold.
   It is limited by the hold rate, so it cannot run away.
 - **Claude has not listened to it.** Every audio claim is from measurement of the output.

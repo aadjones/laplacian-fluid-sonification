@@ -11,8 +11,10 @@ Written 2026-11-13. Application due 2026-12-08 (aim for the 7th). Keep the last 
 
 ## Then, one at a time
 
-- [x] Experiment 1: breath through the plate's notes (V switches). Built 2026-11-13.
-      Aaron prefers the sines so far; keep both a while, then delete the loser.
+- [x] Experiment 1: breath through the plate's notes. Built and deleted 2026-11-13;
+      the sound stays additive sines.
+- [x] The picture: every layer kept (tint, dye, trails, lines). Sand and recolouring parked.
+- [x] Frame rate at projector size: 60 fps up to the 2048 px cap on the M5 Mac.
 - [ ] Judge sound on headphones or real speakers, never the laptop's (too little bass).
 - [ ] Experiment 2: fixed loudness (a switch against today's relative loudness).
       Open question first: what should loud and soft mean, and what in a touch controls it?
@@ -39,6 +41,7 @@ Written 2026-11-13. Application due 2026-12-08 (aim for the 7th). Keep the last 
 
 ## Parked (not now)
 
+- Sand on the plate, settling on the still lines. A new colour scheme for the tint.
 - Stereo from where the motion is, and a sound for spin direction.
 - Sub-bass or a bass shaker.
 - Other plate shapes: a rectangle, rough boundaries, obstacles.
@@ -48,4 +51,4 @@ Written 2026-11-13. Application due 2026-12-08 (aim for the 7th). Keep the last 
 ## Dropped
 
 - Struck-object overtones, the choir, a real metal plate driven by the sound,
-  a sound for energy exchange, brighter-when-rising.
+  a sound for energy exchange, brighter-when-rising, noise-based voices (breath).

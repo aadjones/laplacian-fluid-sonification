@@ -1,7 +1,7 @@
 import './style.css';
 import { FluidSim } from './sim/fluid';
 import { GpuRenderer } from './viz/gpuRenderer';
-import { Sonifier, VOICES, type Voice } from './audio/sonifier';
+import { Sonifier } from './audio/sonifier';
 import { fanPosition, fanRadius, octavesAbove } from './layout/fan';
 import { onInput, onState, sendInput, sendState, type Input, type State } from './link';
 
@@ -306,27 +306,11 @@ function playTake(now: number): void {
 }
 
 if (role !== 'controller') {
-  // What the notes are made of: V switches, `?voice=breath` starts in breath.
-  // The choice shows for a moment in the top right, then the corner is clear.
-  const voiceNote = document.createElement('div');
-  voiceNote.id = 'voice-note';
-  document.body.appendChild(voiceNote);
-  let voiceNoteTimer = 0;
-  const startVoice = params.get('voice');
-  if (VOICES.includes(startVoice as Voice)) sonifier.voice = startVoice as Voice;
-  const nextVoice = (): void => {
-    sonifier.voice = VOICES[(VOICES.indexOf(sonifier.voice) + 1) % VOICES.length];
-    voiceNote.textContent = `Sound: ${sonifier.voice}`;
-    clearTimeout(voiceNoteTimer);
-    voiceNoteTimer = window.setTimeout(() => { voiceNote.textContent = ''; }, 2000);
-  };
-
   // The list of keys, hidden until H is pressed. [page] > [help] > [help-row]
   const help = document.createElement('div');
   help.id = 'help';
   help.hidden = true;
   const keys: [string, string][] = [
-    ['V', 'Switch the sound between sines and breath.'],
     ['R', 'Start recording. Press again to stop and save.'],
     ['P', 'Play the last recording. Press again to stop.'],
     ['Drop', 'Drag a saved recording onto the page to load it.'],
@@ -350,8 +334,6 @@ if (role !== 'controller') {
     const key = e.key.toLowerCase();
     if (key === 'h' || key === '?') {
       help.hidden = !help.hidden;
-    } else if (key === 'v') {
-      nextVoice();
     } else if (key === 'r') {
       if (!recording) {
         recording = { since: performance.now(), events: [] };

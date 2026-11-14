@@ -13,18 +13,6 @@
  */
 
 import { ModeAmplitudes } from './amplitude';
-import { Breath } from './breath';
-
-/**
- * What the notes are made of. An experiment as of 2026-11-13: both are built,
- * the fluid drives both, and only the chosen one is heard. Switching crossfades
- * in a few hundredths of a second, so it can be done mid-note. Once one is
- * chosen, the other and this switch are to be deleted.
- */
-export type Voice = 'sines' | 'breath';
-export const VOICES: Voice[] = ['sines', 'breath'];
-/** Seconds for a voice switch to settle to 1/e. */
-const VOICE_TC = 0.03;
 
 /** Pitch of the lowest mode, Hz. */
 const FREQ_BASE = 110;
@@ -52,24 +40,9 @@ export function modeFrequencies(eigenvalues: number[], base = FREQ_BASE): number
 export class Sonifier {
   private ctx: AudioContext | null = null;
   private gains: GainNode[] = [];
-  private breath: Breath | null = null;
-  private buses: Record<Voice, GainNode> | null = null;
   private amplitudes = new ModeAmplitudes(0);
-  private chosen: Voice = 'sines';
 
-  /** The voice being heard. Can be set before the sound is switched on. */
-  get voice(): Voice {
-    return this.chosen;
-  }
-
-  set voice(voice: Voice) {
-    this.chosen = voice;
-    if (!this.ctx || !this.buses) return;
-    const now = this.ctx.currentTime;
-    for (const v of VOICES) this.buses[v].gain.setTargetAtTime(v === voice ? 1 : 0, now, VOICE_TC);
-  }
-
-  /** Build the voices. Must be called from a user gesture. */
+  /** Build the oscillators. Must be called from a user gesture. */
   init(eigenvalues: number[]): void {
     if (this.ctx) return;
     const ctx = new AudioContext();
@@ -93,29 +66,19 @@ export class Sonifier {
     master.gain.value = MASTER_GAIN / CEILING_RANGE;
     master.connect(limiter);
 
-    const buses = {} as Record<Voice, GainNode>;
-    for (const v of VOICES) {
-      buses[v] = ctx.createGain();
-      buses[v].gain.value = v === this.chosen ? 1 : 0;
-      buses[v].connect(master);
-    }
-    this.buses = buses;
-
     const nyquist = ctx.sampleRate / 2;
-    const frequencies = modeFrequencies(eigenvalues).map((f) => Math.min(f, nyquist * 0.9));
     this.amplitudes = new ModeAmplitudes(eigenvalues.length);
-    this.gains = frequencies.map((f) => {
+    this.gains = modeFrequencies(eigenvalues).map((f) => {
       const gain = ctx.createGain();
       gain.gain.value = 0;
-      gain.connect(buses.sines);
+      gain.connect(master);
       const osc = ctx.createOscillator();
       osc.type = 'sine';
-      osc.frequency.value = f;
+      osc.frequency.value = Math.min(f, nyquist * 0.9);
       osc.connect(gain);
       osc.start();
       return gain;
     });
-    this.breath = new Breath(ctx, frequencies, buses.breath);
   }
 
   /** Call once per frame with the fluid's coefficients. */
@@ -127,9 +90,7 @@ export class Sonifier {
     for (let k = 0; k < rank; k++) {
       const tc = this.amplitudes.timeConstant(k);
       if (this.amplitudes.needsUpdate(k)) {
-        const a = this.amplitudes.amps[k];
-        this.gains[k].gain.setTargetAtTime(a, now, tc);
-        if (this.breath) this.breath.gains[k].gain.setTargetAtTime(a * this.breath.match[k], now, tc);
+        this.gains[k].gain.setTargetAtTime(this.amplitudes.amps[k], now, tc);
       }
     }
   }

@@ -176,16 +176,6 @@ body.is-display #stage {
   pointer-events: none;
 }
 
-/* Which sound is playing, shown for a moment after V. */
-#voice-note {
-  position: fixed;
-  top: 12px;
-  right: 16px;
-  color: #8fa3c7;
-  font: 14px system-ui, sans-serif;
-  pointer-events: none;
-}
-
 /* The list of keys. Hidden until H is pressed. */
 #help {
   position: fixed;
