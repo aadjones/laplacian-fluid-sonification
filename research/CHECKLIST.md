@@ -16,10 +16,8 @@ Written 2026-11-13. Application due 2026-12-08 (aim for the 7th). Keep the last 
 - [x] The picture: every layer kept (tint, dye, trails, lines). Sand and recolouring parked.
 - [x] Frame rate at projector size: 60 fps up to the 2048 px cap on the M5 Mac.
 - [ ] Judge sound on headphones or real speakers, never the laptop's (too little bass).
-- [ ] Experiment 2: fixed loudness (a switch against today's relative loudness).
-      Open question first: what should loud and soft mean, and what in a touch controls it?
-- [ ] After each: choose within a few days, delete the loser and its switch.
-- [ ] Stop at two sound experiments.
+- [x] Experiment 2: fixed loudness. Built, played and deleted 2026-11-13; relative stays.
+- [x] Sound experiments done. The sound is settled.
 
 ## For the application
 
@@ -51,4 +49,5 @@ Written 2026-11-13. Application due 2026-12-08 (aim for the 7th). Keep the last 
 ## Dropped
 
 - Struck-object overtones, the choir, a real metal plate driven by the sound,
-  a sound for energy exchange, brighter-when-rising, noise-based voices (breath).
+  a sound for energy exchange, brighter-when-rising, noise-based voices (breath),
+  fixed loudness, a volume fader on the controller.

@@ -113,6 +113,14 @@ plain address is still the whole piece on one page.
 filters on noise, one pair per mode) was built, played and deleted; Aaron chose the sines.
 It is in commit `eba3b90` if it is ever wanted. No noise-based voices.
 
+**Loudness stays relative, settled 2026-11-13.** Aaron wanted dynamics while playing. A
+volume fader on the controller was rejected as loudness from a hand, not the fluid. Fixed
+loudness (level from L1 of `w` against a constant) was built and played: unbounded, held
+chords drove the output ceiling into audible distortion (24–38% of the time bending, up to
+6% clipped); capped with tanh it was clean but quieter, and Aaron preferred relative. Not
+committed. Lesson: `tools/measure.mjs` never plays loud (L1 peaks at 187), so test any
+level change with held two- and four-note chords too.
+
 **The picture is settled, 2026-11-13.** A subtraction pass (keys hiding the tint, dye,
 trails and lines one at a time) was built, looked at, and removed: every layer earns its
 place. The tint gives orientation (which way each cell turns), the lines give the figure,
@@ -143,7 +151,7 @@ Parked, not started:
 Known and left alone:
 - **Loudness is relative.** It is measured against the loudest recent sound, so the first
   note after silence is always full scale and a soft note is as loud as a hard chord.
-  Fixing this is the second sound experiment.
+  Fixed loudness was tried and Aaron preferred this (see above).
 - **It is weak on laptop speakers.** 94% of the energy is below 500 Hz and half below 250 Hz,
   with no overtones above, so small speakers and the ear's low-frequency weakness cost
   about 7.5 dB (A-weighted, measured 2026-11-13). On a MacBook Air it sounds quiet at full
