@@ -11,7 +11,9 @@ Written 2026-11-13. Application due 2026-12-08 (aim for the 7th). Keep the last 
 
 ## Then, one at a time
 
-- [ ] Experiment 1: breath through the plate's notes (a switch against the sines).
+- [x] Experiment 1: breath through the plate's notes (V switches). Built 2026-11-13.
+      Aaron prefers the sines so far; keep both a while, then delete the loser.
+- [ ] Judge sound on headphones or real speakers, never the laptop's (too little bass).
 - [ ] Experiment 2: fixed loudness (a switch against today's relative loudness).
       Open question first: what should loud and soft mean, and what in a touch controls it?
 - [ ] After each: choose within a few days, delete the loser and its switch.

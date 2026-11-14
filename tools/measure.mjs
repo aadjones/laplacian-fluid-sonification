@@ -91,7 +91,7 @@ await page.addInitScript(() => {
   };
 });
 
-await page.goto(url + '?v=' + Date.now());
+await page.goto(url + (url.includes('?') ? '&' : '?') + 'v=' + Date.now());
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const t0 = Date.now();
