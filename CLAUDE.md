@@ -21,6 +21,7 @@ version is preserved on the branch `fluid/physics-audio-overhaul`; `main` is thi
 ```bash
 npm install
 npm run dev           # Vite dev server
+npm run perform       # for playing: dev server, Mac display kept awake, opens ?display
 npm run build         # Type check + production build
 npm test              # 43 tests (vitest)
 node tools/measure.mjs <label>     # record a fixed 110 s phrase played on the pads (dev server running)
@@ -37,7 +38,7 @@ node tools/compare.mjs <a> <b>     # print two renders side by side
 - `src/main.ts` — the page: the plate, which is watched and takes no touches, and the lattice (one pad per mode; a finger pushes whatever pad it is over, for up to a second per pad; the note rings while the finger stays and is damped softly when it leaves, like a piano key; glow follows |w|)
 - Takes, also in `src/main.ts` — a take is the list of what the fingers did, with times. R starts and stops a recording and saves it as a JSON file, P plays the last take into the same fluid (live fingers can play along), and a take file dropped on the page is loaded. H shows the list of keys. On the solo and display pages only
 - `src/layout/fan.ts` — the fan, an optional second arrangement of the same pads: distance from the corner is pitch, one octave per equal step. F switches layouts; `?fan` starts in it. A trial as of 2026-11-12; Aaron likes the direction but has not played it at length
-- `src/link.ts` and `vite.config.ts` — a controller on another device. `?display` is the projected page (plate only; click once for sound), `?controller` is the page in the hands (pads, and a small live copy of the plate). `npm run dev` prints both addresses for the current network. Touches travel over the dev server's own channel, so it works under `npm run dev` only. The controller has no fluid of its own: the display applies each touch to `w` as if it were local and sends `w` back, and the controller only draws that copy
+- `src/link.ts` and `vite.config.ts` — a controller on another device. `?display` is the projected page (plate only; click once for sound and full screen), `?controller` is the page in the hands (pads, and a small live copy of the plate). `npm run dev` prints both addresses for the current network. Touches travel over the dev server's own channel, so it works under `npm run dev` only. The controller has no fluid of its own: the display applies each touch to `w` as if it were local and sends `w` back, and the controller only draws that copy
 - `tools/` — signal measurement harness; renders go to `tools/renders/` (git-ignored)
 
 ## Things that are true and were expensive to learn

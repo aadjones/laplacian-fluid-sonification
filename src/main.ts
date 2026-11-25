@@ -413,6 +413,13 @@ if (role === 'display') {
   };
   document.addEventListener('pointerdown', wake);
   document.addEventListener('keydown', wake);
+  // The first click also fills the screen. It listens apart from `wake`, so a
+  // key pressed first does not use it up.
+  document.addEventListener(
+    'pointerdown',
+    () => void document.documentElement.requestFullscreen(),
+    { once: true },
+  );
 }
 
 // Each finger is its own pointer, so several pads can be pressed at once.
