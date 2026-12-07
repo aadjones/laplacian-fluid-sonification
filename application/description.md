@@ -3,9 +3,15 @@ title: Resonant Triads, for fluid and sine tones
 subtitle: Aaron Demby Jones, 2026. Multimedia performance for one player, about 3 minutes.
 ---
 
-## The work
+## How it works
 
-A square of fluid is simulated in real time, built from 64 shapes of swirling motion, close cousins of the patterns on a vibrating Chladni plate. Each shape has a pitch, and every family of shapes forms a harmonic series. The performer plays the fluid from an iPad with one pad per shape: a touch sets a shape turning and its sine tone sounds while the motion lasts. When two or more shapes are played, they pass energy among themselves in groups of three, so notes that were never played wake up and the projected figure turns and blooms. Everything heard and seen is read from the one fluid; nothing is pre-recorded.
+**The fluid.** A two-dimensional fluid in a square box is simulated in real time with the method of de Witt, Lessig and Fiume (2012). Its motion is written as a sum of 64 eigenfunctions of the Laplacian: fixed patterns of swirling cells, each a grid of whirlpools turning in alternate directions. These are close relatives of the standing patterns sand reveals on a vibrating square Chladni plate. The fluid's whole state is 64 numbers, one strength per pattern, and both the sound and the picture are read from those 64 numbers and nothing else.
+
+**The sound.** Each pattern has its own sine tone. Its pitch is fixed by the pattern's eigenvalue λ: frequency is proportional to √λ. Because the same pattern repeated *n* times across the box has eigenvalue *n*²λ, each family of patterns lands on an exact harmonic series. The fluid does not vibrate at these pitches; they are assigned. What the fluid decides is which tones sound, how loud each one is (it follows its pattern's strength), and for how long. The overall level is set relative to the loudest recent moment.
+
+**Playing.** The iPad shows one pad per pattern. A finger landing on a pad strikes that pattern, adding strength to it; holding the finger keeps pushing; lifting it lets a soft damper fall, like a piano key. A pattern played alone stays a single, steady shape and fades. Two or more interact: the equation of fluid motion couples patterns in groups of three, so energy flows from the patterns that were played into others that were not, and new tones enter as the figure turns and blooms. Friction ends every note, faster for higher ones, as on a bell.
+
+**The picture.** The graphics card draws the fluid from the same 64 numbers each frame: bright lines where the fluid is not rotating (the counterparts of the sand lines on a Chladni plate), a warm or cool tint for which way each cell turns, and dye and about 260,000 particles carried by the flow. Nothing is pre-recorded or scheduled.
 
 ## The performance
 
