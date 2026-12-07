@@ -5,7 +5,7 @@ subtitle: Aaron Demby Jones, 2026. Multimedia performance for one player, about 
 
 ## The work
 
-A square of fluid is simulated in real time, built from 64 shapes of swirling motion, close cousins of the patterns on a vibrating Chladni plate. Each shape has a pitch, and every family of shapes forms a harmonic series. The performer plays the fluid from an iPad with one pad per shape: a touch sets a shape turning and its sine tone sounds while the motion lasts. Chords make the fluid trade energy among shapes in groups of three (resonant triads), so notes that were never played wake up and the projected figure turns and blooms. Everything heard and seen is read from the one fluid; nothing is pre-recorded.
+A square of fluid is simulated in real time, built from 64 shapes of swirling motion, close cousins of the patterns on a vibrating Chladni plate. Each shape has a pitch, and every family of shapes forms a harmonic series. The performer plays the fluid from an iPad with one pad per shape: a touch sets a shape turning and its sine tone sounds while the motion lasts. When two or more shapes are played, they pass energy among themselves in groups of three, so notes that were never played wake up and the projected figure turns and blooms. Everything heard and seen is read from the one fluid; nothing is pre-recorded.
 
 ## The performance
 
