@@ -25,7 +25,7 @@ Written 2026-11-13. Application due 2026-12-08 (aim for the 7th). Keep the last 
       interact in threes (triads, literally, in the solver), but "resonant" is a pun: true
       resonant triads need frequencies that add up, and these pitches are assigned. Don't call
       them resonant triads in prose.
-- [x] Category: Multimedia Performance (decided 2026-12-06). Duration about 3 min, 5 at most.
+- [x] Category: Multimedia Performance (decided 2026-12-06). Duration 3–4 minutes.
 - [ ] Compose a 2–3 minute take with the recorder.
 - [ ] Decide the physical setup: projector, iPad stand, speakers, stage size.
 - [ ] Film the real setup, hands and projection. Put it online and get the link.

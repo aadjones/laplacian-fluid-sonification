@@ -133,8 +133,8 @@ tint fades near its edges); chords are the strongest picture; the fade after rel
 good. The lines are the exact zero set of the summed rotation, swelling slightly at
 crossings from the first-order distance estimate.
 
-**Category: Multimedia Performance, settled 2026-12-06.** Aaron plays it; the piece is about
-3 minutes, 5 at the longest (the form's Duration field is the artist's to fill; the call sets
+**Category: Multimedia Performance, settled 2026-12-06.** Aaron plays it; the piece is 3–4
+minutes (the form's Duration field is the artist's to fill; the call sets
 no length). Performance suits an instrument that rewards skill and drops the gallery
 hardening, and keeps it out of the Installations pool, where *Cycles per Face* (grain-portrait)
 was submitted the same day. A duet (two players, each alone only able to make a still figure)
