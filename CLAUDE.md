@@ -102,7 +102,7 @@ the graphics card. The fan, the iPad controller and the mute pad came on 2026-11
 2026-11-13 Aaron played the piano-style pads and the takes and kept both, the plate's
 stir and twist were cut, and the output was raised to about −14 LUFS.
 
-The target is CURRENTS 2027, Installation category, due 2026-12-08. The lane, agreed
+The target is CURRENTS 2027, Multimedia Performance category, due 2026-12-08. The lane, agreed
 2026-11-13: an instrument that uses a phenomenon, not a phenomenon to watch. The working
 list, with what is settled, parked and dropped, is `research/CHECKLIST.md`.
 
@@ -133,10 +133,12 @@ tint fades near its edges); chords are the strongest picture; the fade after rel
 good. The lines are the exact zero set of the summed rotation, swelling slightly at
 crossings from the first-order distance estimate.
 
-**Open: performance or installation.** Discussed 2026-11-13, not decided. Performance suits
-an instrument that rewards skill and drops the gallery hardening; the call allows entering
-both categories with one video. A duet (two players, each alone only able to make a still
-figure) fits either.
+**Category: Multimedia Performance, settled 2026-12-06.** Aaron plays it; the piece is about
+3 minutes, 5 at the longest (the form's Duration field is the artist's to fill; the call sets
+no length). Performance suits an instrument that rewards skill and drops the gallery
+hardening, and keeps it out of the Installations pool, where *Cycles per Face* (grain-portrait)
+was submitted the same day. A duet (two players, each alone only able to make a still figure)
+fits it if accepted.
 
 **Force is not sensed.** The iPad does not report finger pressure; a tap always adds one
 press, and holding is the only way to play harder. Safari might report contact size; untested.

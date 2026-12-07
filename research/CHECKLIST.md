@@ -23,14 +23,16 @@ Written 2026-11-13. Application due 2026-12-08 (aim for the 7th). Keep the last 
 
 - [x] Title: *Resonant Triads, for fluid and sine tones* (decided 2026-12-02). In a fluid,
       modes interact in threes, called resonant triads; the statement should say so in a line.
+- [x] Category: Multimedia Performance (decided 2026-12-06). Duration about 3 min, 5 at most.
 - [ ] Compose a 2–3 minute take with the recorder.
-- [ ] Decide the physical setup: projector, iPad stand, speakers, room size.
+- [ ] Decide the physical setup: projector, iPad stand, speakers, stage size.
 - [ ] Film the real setup, hands and projection. Put it online and get the link.
 - [ ] 2–3 stills, JPG, 2–4 MB each.
 - [ ] Work statement, 1,000 characters. Must say if and how AI was used.
       Do not claim the fluid vibrates at the pitches; it opens and closes the plate's notes.
 - [ ] Bio, 1,000 characters. CV as PDF.
-- [ ] PDFs: how it is displayed or a floor plan, equipment you bring, equipment you need.
+- [ ] PDFs: how it is displayed or a floor plan, equipment you bring, equipment you need,
+      minimum artists to travel (one), number of performers and minimum tech crew.
 - [ ] Pay $25 and submit (answer Yes to "Multiple submissions?" on both forms; $30 otherwise): https://currentsnewmedia.org/artist-submission-form-2027/
 
 ## Settled
