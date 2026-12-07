@@ -21,8 +21,10 @@ Written 2026-11-13. Application due 2026-12-08 (aim for the 7th). Keep the last 
 
 ## For the application
 
-- [x] Title: *Resonant Triads, for fluid and sine tones* (decided 2026-12-02). In a fluid,
-      modes interact in threes, called resonant triads; the statement should say so in a line.
+- [x] Title: *Resonant Triads, for fluid and sine tones* (decided 2026-12-02). The modes do
+      interact in threes (triads, literally, in the solver), but "resonant" is a pun: true
+      resonant triads need frequencies that add up, and these pitches are assigned. Don't call
+      them resonant triads in prose.
 - [x] Category: Multimedia Performance (decided 2026-12-06). Duration about 3 min, 5 at most.
 - [ ] Compose a 2–3 minute take with the recorder.
 - [ ] Decide the physical setup: projector, iPad stand, speakers, stage size.
