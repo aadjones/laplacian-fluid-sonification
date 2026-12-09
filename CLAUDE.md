@@ -73,6 +73,11 @@ node tools/compare.mjs <a> <b>     # print two renders side by side
   stays, and a soft damper (`LIFT_TC`) falls on it when the finger leaves, unless another
   finger is on the same pad. Tapping a lit pad no longer mutes it; mute-all remains.
   Played and kept by Aaron on 2026-11-13.
+- **The damper is firm enough for quick taps.** On 2026-12-08 quick successions of taps
+  felt laggy: at `LIFT_TC` 0.8 a 100 ms tap took 1.8 s to fall 20 dB, and taps on one pad
+  4 times a second blurred into one tone. `LIFT_TC` is now 0.3 and `RELEASE_TC` (how fast
+  the sound follows a falling note) 0.12, so a tap falls 20 dB in about 0.8 s. 0.12 and
+  0.06 were tried and were too choppy. Played and kept by Aaron.
 - **A slide tops up; it does not stack.** A finger sliding onto a pad raises that mode to one
   press and no further (`w += clamp(press − w, 0, press)`), then pushes at the hold rate
   while it stays. Adding a full press per entry let a finger trembling on the border between
