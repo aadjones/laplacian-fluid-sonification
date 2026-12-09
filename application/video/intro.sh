@@ -4,8 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-IP=~/Downloads/intro-iphone.MOV
-PAD=~/Downloads/intro-ipad-screen.MP4
+IP=raw/intro-iphone.MOV
+PAD=raw/intro-ipad-screen.MP4
 OFFSET=77.68             # iPad time = iPhone time + OFFSET
 FPS=60
 PERF=take-2-performance.mp4

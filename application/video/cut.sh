@@ -5,8 +5,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-TV=~/Downloads/take-2-tv-screen.mov
-IP=~/Downloads/take-2-iphone.MOV
+TV=raw/take-2-tv-screen.mov
+IP=raw/take-2-iphone.MOV
 OFFSET=268.20            # TV time = iPhone time + OFFSET
 FPS=60
 OUT=take-2-performance.mp4

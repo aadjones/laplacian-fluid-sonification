@@ -34,6 +34,7 @@ application/stills
 
 # Application video renders (hundreds of MB; the final cut is on YouTube, see application/video/README.md)
 application/video/*.mp4
+application/video/raw
 application/video/segments
 application/video/intro-segments
 application/video/join.txt

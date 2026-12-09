@@ -18,7 +18,7 @@ performance (4:39). The final cut is `take-2-with-intro.mp4` in this folder; it 
 
 ## Sources
 
-Raw footage, recorded 2026-12-08, left in `~/Downloads` (not in the repo; 2.6 GB):
+Raw footage, recorded 2026-12-08, in `raw/` here (git-ignored, 2.6 GB; only on Aaron's Mac):
 
 - `take-2-tv-screen.mov`: screen recording of the `?display` page with system audio. 9:41; the performance is 4:31–9:00.
 - `take-2-iphone.MOV`: room camera, 4:42. TV time = iPhone time + 268.20 s (found by matching loudness envelopes; no drift).
