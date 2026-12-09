@@ -102,6 +102,11 @@ node tools/compare.mjs <a> <b>     # print two renders side by side
 
 ## Where it stands (2026-11-13)
 
+**Submitted to CURRENTS 2027 on 2026-12-08** (Multimedia Performance, 4–5 minutes). The
+video is https://www.youtube.com/watch?v=NNoJV-W9D-4; what was sent is in `application/`
+(statement, description, equipment and stage-plan PDFs, stills, `video/`). Notification is
+expected 2027-02-15; nothing is due before then. The sections below are the state at submission.
+
 Playable: notes, held notes, chords, the gliss, mute-all, recorded takes, and the picture on
 the graphics card. The fan, the iPad controller and the mute pad came on 2026-11-12. On
 2026-11-13 Aaron played the piano-style pads and the takes and kept both, the plate's

@@ -33,12 +33,12 @@ Written 2026-11-13. Application due 2026-12-08 (aim for the 7th). Keep the last 
 - [x] 2–3 stills, JPG, 2–4 MB each. Three frames from take-2-with-intro (3:39 performance,
       0:32 iPad, 3:59 plate), enlarged to 3840×2160 to reach 2 MB; in `application/stills/`
       (git-ignored, 10 MB).
-- [ ] Work statement, 1,000 characters. Must say if and how AI was used.
+- [x] Work statement, 1,000 characters. Must say if and how AI was used.
       Do not claim the fluid vibrates at the pitches; it opens and closes the plate's notes.
-- [ ] Bio, 1,000 characters. CV as PDF.
-- [ ] PDFs: how it is displayed or a floor plan, equipment you bring, equipment you need,
+- [x] Bio, 1,000 characters. CV as PDF.
+- [x] PDFs: how it is displayed or a floor plan, equipment you bring, equipment you need,
       minimum artists to travel (one), number of performers and minimum tech crew.
-- [ ] Pay $25 and submit (answer Yes to "Multiple submissions?" on both forms; $30 otherwise): https://currentsnewmedia.org/artist-submission-form-2027/
+- [x] Submitted 2026-12-08. Pay $25 and submit (answer Yes to "Multiple submissions?" on both forms; $30 otherwise): https://currentsnewmedia.org/artist-submission-form-2027/
 
 ## Settled
 
