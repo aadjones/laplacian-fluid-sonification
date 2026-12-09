@@ -32,5 +32,11 @@ reference/*.pdf
 # Application stills (10MB of JPGs; listed in research/CHECKLIST.md)
 application/stills
 
+# Application video renders (hundreds of MB; the final cut is on YouTube, see application/video/README.md)
+application/video/*.mp4
+application/video/segments
+application/video/intro-segments
+application/video/join.txt
+
 # Measurement renders (tools/measure.mjs)
 tools/renders

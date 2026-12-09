@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <rect width="1920" height="1080" fill="#000"/>
+  <g font-family="Helvetica, Arial, sans-serif" fill="#fff" text-anchor="middle">
+    <text x="960" y="500" font-size="84" font-weight="bold">Resonant Triads</text>
+    <text x="960" y="575" font-size="44" fill="#ccc">for fluid and sine tones</text>
+    <text x="960" y="700" font-size="34" fill="#888">Aaron Demby Jones, 2026</text>
+  </g>
+</svg>

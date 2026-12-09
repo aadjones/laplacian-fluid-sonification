@@ -1,0 +1,8 @@
+# Intro edit list. One shot per line: source start end, in intro-iphone seconds.
+# source: iphone or ipad. iPad time = iPhone time + 77.68 (set in intro.sh).
+# Each iPad shot starts just after the finger is seen landing on the iPhone.
+iphone 3.00 16.40    # introduction; finger lands on one pad at 15.99
+ipad   16.40 19.40   # one pad, one shape, one note
+iphone 19.40 31.00   # explanation; first finger 29.39, second hand 30.70
+ipad   31.00 35.50   # two pads: the other pads wake up
+iphone 35.50 49.00   # closing words; "instrument" ends at ~47.7, fade starts after it

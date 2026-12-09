@@ -190,6 +190,8 @@ and `C` getters.
 
 ## Background
 
+- `application/video/README.md` — the application video (https://www.youtube.com/watch?v=NNoJV-W9D-4):
+  sources, sync offsets, edit lists and the scripts that rebuild it
 - `research/CONTROL_IDEAS.md` — running notes on layouts, the stir and an iPad controller,
   with the pitch table for all 64 modes; ideas only, nothing decided
 - `research/FLOOR.md` — what the 2017 dissertation did, chose not to do, and could not do

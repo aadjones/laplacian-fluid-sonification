@@ -1,0 +1,18 @@
+# Take 2 edit list. One shot per line: source start end, in TV-recording seconds.
+# source: iphone or screen. iPhone time = TV time - 268.20 (set in cut.sh).
+# Cuts sit ~0.08 s before a note onset so each new shot catches the strike.
+iphone 271.00 292.41   # opening, first notes and the first sweep
+screen 292.41 307.07   # loudest strikes, first big lattice figure
+iphone 307.07 316.78
+screen 316.78 330.59   # decays; iPhone exposure dips here
+iphone 330.59 363.37   # sweeps 337-352
+screen 363.37 377.03   # checkerboard chords
+iphone 377.03 398.74
+screen 398.74 414.12   # dense figures; iPhone dark here
+iphone 414.12 456.95   # sweeps 428-455
+screen 456.95 469.26   # turbulence after the sweeps
+iphone 469.26 480.99
+screen 480.99 488.77   # fine checkerboard fading out
+iphone 488.77 522.53   # sweeps 488-500
+screen 522.53 540.50   # ending: the last figure fades to black
+iphone 540.50 550.10   # Aaron finishing

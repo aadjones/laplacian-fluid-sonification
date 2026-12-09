@@ -28,7 +28,8 @@ Written 2026-11-13. Application due 2026-12-08 (aim for the 7th). Keep the last 
 - [x] Category: Multimedia Performance (decided 2026-12-06). Duration 4–5 minutes.
 - [ ] Compose a 2–3 minute take with the recorder.
 - [ ] Decide the physical setup: projector, iPad stand, speakers, stage size.
-- [ ] Film the real setup, hands and projection. Put it online and get the link.
+- [x] Film the real setup, hands and projection. Put it online and get the link.
+      https://www.youtube.com/watch?v=NNoJV-W9D-4 (2026-12-08); how it was cut: `application/video/README.md`.
 - [x] 2–3 stills, JPG, 2–4 MB each. Three frames from take-2-with-intro (3:39 performance,
       0:32 iPad, 3:59 plate), enlarged to 3840×2160 to reach 2 MB; in `application/stills/`
       (git-ignored, 10 MB).
