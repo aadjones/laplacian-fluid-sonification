@@ -1,6 +1,6 @@
 ---
 title: Resonant Triads, for fluid and sine tones
-subtitle: Aaron Demby Jones, 2026. Multimedia performance for one player, 3–4 minutes.
+subtitle: Aaron Demby Jones, 2026. Multimedia performance for one player, 4–5 minutes.
 ---
 
 ## How it works
@@ -15,7 +15,7 @@ subtitle: Aaron Demby Jones, 2026. Multimedia performance for one player, 3–4 
 
 ## The performance
 
-- **Length:** 3–4 minutes.
+- **Length:** 4–5 minutes.
 - **Performers:** 1, the artist, playing an iPad on a stand.
 - **What the audience sees:** the fluid, projected large. The performer stands on one side of the screen, angled so the audience can see both the hands and the image.
 - **What the audience hears:** sine tones, mono, through the venue's speakers. A lot of the sound is below 250 Hz, so full-range speakers or a subwoofer are ideal.
