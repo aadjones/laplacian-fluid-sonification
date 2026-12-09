@@ -21,7 +21,7 @@
 
 /** Fast attack, slow release: a strike should arrive at once and ring out. */
 export const ATTACK_TC = 0.008;
-export const RELEASE_TC = 0.25;
+export const RELEASE_TC = 0.12;
 
 /** Recovery time of the reference peak. Long, so a decay stays audible as one shape. */
 const PEAK_RECOVERY_TC = 90;

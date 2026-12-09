@@ -72,9 +72,11 @@ const MUTE_HOLD = 0.5;
 /**
  * The same two numbers for the soft damper that falls on a mode when the
  * finger leaves its pad, as a piano's does when the key comes up. Left alone a
- * low note falls to 1/e in about 2 s; with this, in about 0.6 s.
+ * low note falls to 1/e in about 2 s; with this, in about 0.25 s (a 100 ms
+ * tap is 20 dB down about 0.8 s after the lift). 0.12 was tried for staccato
+ * and was too choppy; 0.8 blurred quick taps into one tone.
  */
-const LIFT_TC = 0.8;
+const LIFT_TC = 0.3;
 const LIFT_HOLD = 2;
 
 const sim = new FluidSim({
